@@ -21,7 +21,7 @@
   
 </title>
 <meta name="author" content="Haozhe (Tony) Chen ">
-<meta name="description" content="Interactive replays of six 6v6 self-play goals by a policy that sees only its own camera pixels, with no voice. Follow the player closest to the ball, or click any player to watch the game from their eyes.">
+<meta name="description" content="Interactive replays of 6v6 self-play and vs built-in bot goals by a policy that sees only its own camera pixels, with no voice. Follow the player closest to the ball, or click any player to watch the game from their eyes.">
 
   <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website">
 
@@ -60,7 +60,7 @@
 
   <link rel="shortcut icon" href="/assets/img/dog-favicon.png?0560d50219a0b9e4f73689c93754ac7c">
 
-<link rel="stylesheet" href="/assets/css/main.css?v=1796023729">
+<link rel="stylesheet" href="/assets/css/main.css?v=1796060316">
 <link rel="canonical" href="https://tonychenxyz.github.io/research-notes/egocentric-soccer/">
 
 <!-- Light mode only: tell browsers not to darken the site (including automatic dark modes) -->
@@ -222,13 +222,15 @@
   font-family:var(--sans); color:var(--text); font-size:16px; line-height:1.6; max-width:2200px; margin:0 auto; padding:40px clamp(12px,2vw,32px) 120px; }
 .es * { box-sizing:border-box; }
 .es h1 { font-size:34px; line-height:1.15; letter-spacing:-.02em; font-weight:700; margin:0 0 12px; }
-.es .dek { font-size:17px; max-width:860px; margin:0 0 18px; }
-.es .note { font-size:13.5px; color:var(--text-2); max-width:860px; margin:0 0 22px; }
-.es .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; }
-.es .bar .lab { font-size:13px; color:var(--text-2); margin-right:4px; }
+.es .dek { font-size:17px; max-width:900px; margin:0 0 14px; }
+.es .note { font-size:13.5px; color:var(--text-2); max-width:900px; margin:0 0 18px; }
+.es .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 8px; }
+.es .bar .lab { font-size:13px; font-weight:600; color:var(--text-2); min-width:128px; }
 .es button { font:inherit; font-size:13.5px; border:1px solid #d0d7de; background:#fff; color:var(--text); border-radius:999px; padding:4px 12px; cursor:pointer; }
 .es button:hover { border-color:var(--text); }
 .es button.on { background:var(--text); color:#fff; border-color:var(--text); }
+.es .modebar { font-size:13px; color:var(--text-2); margin:2px 0 10px; }
+.es .modebar b { color:var(--text); }
 .es .stage { display:grid; grid-template-columns:minmax(0,16fr) minmax(0,9fr); gap:10px; background:#0e0f12; border-radius:10px; padding:10px; }
 .es .stage canvas { width:100%; height:auto; display:block; border-radius:6px; background:#000; }
 .es .big { position:relative; }
@@ -265,8 +267,8 @@
 .es .cell.autobtn span { font-weight:400; font-size:11.5px; color:var(--text-2); }
 .es .legend { font-size:12.5px; color:var(--text-2); margin-top:8px; }
 .es h2 { font-size:21px; margin:40px 0 8px; }
-.es .about { max-width:860px; font-size:15px; }
-.es .about li { margin-bottom:4px; }
+.es .about { max-width:900px; font-size:15px; }
+.es .about li { margin-bottom:6px; }
 .es .loading { color:#fff; font-size:14px; padding:20px; }
 @media (max-width:900px) { .es .stage { grid-template-columns:1fr; } .es .strip { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 </style>
@@ -275,14 +277,16 @@
   <h1>Egocentric soccer players: watch through their eyes</h1>
   <p class="dek">Each red player is controlled by a policy that sees only its own camera: low-resolution pixels from its eyes,
     plus its own body sense, the match clock and score, and teammates' gestures. No positions, no map, and no voice: players
-    cannot call to each other, so they have to look. Both teams are the same pixel-only
-    policy playing itself (self-play); the views shown are red's.</p>
-  <p class="note">Pick a game. <b>Auto</b> follows the red player closest to the ball. Click any player below to watch the game
+    cannot call to each other, so they have to look. Watch red play both <b>self-play</b> (both teams are the same pixel-only policy)
+    and <b>against the built-in scripted bot (GRFBot)</b>, which has full-state access and was never seen during recent RL training; the eye views shown are always red's.</p>
+  <p class="note">Pick a clip below. <b>Auto</b> follows the red player closest to the ball. Click any player in the strip to watch the game
     from their eyes instead. The big view is the player's widest eye camera re-rendered at high resolution (900 px for Auto, 630 px for a selected
-    player) with a slightly smoothed gaze (display only). The videos are 4K, so give them a moment to buffer. The small pixelated image is exactly what the policy receives: 96 x 96 pixels, 10 times a second.
+    player) with a slightly smoothed gaze (display only). The videos are 4K, so give them a moment to buffer. The small pixelated image is exactly what the policy receives: 96 × 96 pixels, 10 times a second.
     Each clip is the build-up to one red goal, not an evaluation.</p>
 
-  <div class="bar" id="games"><span class="lab">Game</span></div>
+  <div class="bar" id="games-self"><span class="lab">Self-play (6v6)</span></div>
+  <div class="bar" id="games-bot"><span class="lab">vs Built-in Bot</span></div>
+  <div class="modebar" id="modebar"></div>
 
   <div class="stage">
     <canvas id="stadium" width="1600" height="900"></canvas>
@@ -309,52 +313,61 @@
   <div class="strip" id="strip"></div>
   <div class="legend">Yellow ring on the stadium view = the player whose eyes you are watching. Blue outline in the strip = the
     player Auto would show now. #1 is the goalkeeper.<br>
-    Above the time bar, upper row red, lower row blue:<span class="key r"></span><span class="key b"></span> a completed pass, from the kick to
-    the teammate's first touch (click one to jump to it);<span class="key miss"></span> a pass that went to the other team. On the
-    stadium view a line joins passer and receiver while a completed pass is on its way. Passes are counted as in our evaluations:
-    a ground or lofted pass kick made in open play; it is completed when the next player to touch the ball is a teammate. Free
-    kicks, throw-ins, goal kicks and throws by the goalkeeper are not counted.</div>
+    Above the time bar, upper row red, lower row blue:<span class="key r"></span><span class="key b"></span> a completed pass, from the kick frame to
+    the teammate's first touch (click one to jump to it);<span class="key miss"></span> a pass intercepted by the other team. On the
+    stadium view a directional arrow joins passer (white ring) to receiver while a completed pass is in flight (fading over 0.8 s after reception).
+    Passes are tracked at <b>50 Hz</b> (every video frame): a ground or lofted pass kick made in open play is completed iff the first subsequent toucher
+    on a later frame is a teammate who retains the touch with zero opponent touches or stoppages in between. Free kicks, throw-ins, goal kicks,
+    goalkeeper throws, and same-frame deflections/ricochets are excluded.</div>
 
   <h2>What you are seeing</h2>
   <div class="about"><ul>
-    <li>Six goals from 20 games of 5 minutes, 6v6 on a 50 x 33 m pitch with a 5 x 2 m goal, simulated in MuJoCo-Warp. Since
-      November 22 the simulator makes passing pay as in real football: dribbling is slower and tiring, take-ons usually fail, and
-      ground passes are quick and accurate. Since November 26 the goal is smaller than full size (5 x 2 m instead of
-      7.32 x 2.44 m), to fit the small pitch. Both teams
-      are the same pixel-only policy (self-play). Each clip is the 22 seconds before a red goal plus 3 seconds after, at normal
-      speed (use the speed button to slow it down).</li>
-    <li>How the six were picked: they are all the red goals in those games where red completed at least one pass in the 20
-      seconds before the goal, 6 of 38 (one with two passes, none with three). Goals 1, 2 and 4 are from the same game. The
-      buttons list red's completed passes in each clip; the marks above the time bar show every pass of both teams, and the
-      line below it counts them as the clip plays. A pass is counted here as in our evaluations (see the note under the
-      player). Earlier versions of this page counted every time the ball moved from one red player to another, loose balls
-      included, which runs about three times higher: by that older count 12 of the 38 goals had a build-up, against 22 of 54
-      for the model shown here before. So this model's goals come less often from passing; most are scored without a completed pass
-      in the 20 seconds before. Over whole games it completes as many passes as the previous one: 3.45 per team per game for both, each over
-      256 fresh games (in these 20 games 3.3 completed of 16.5 tried).</li>
-    <li>Red: a pixel-only policy trained by imitation of a full-state teacher, then reinforcement learning in 6v6 with no voice,
-      against itself and a league of 24 past versions. The reward is goals scored minus goals conceded, with each goal worth 1.0
-      right after a kickoff and 0.9 after a long spell, and a conceded goal weighing 1.15 times a scored one; there is no reward
-      for passing, only an exploration bonus that keeps the ball carrier trying all its options. The checkpoint shown is
-      vision111p25a (November 29), our current best: it beat the previous best 104-32-56 (wins-draws-losses) over 192 games of
-      5 minutes, by 0.70 goals per game, both sides seeing only pixels. Each player runs the same network on its own camera stream.</li>
-    <li>The policy's eye has four nested views (wide 120 degrees down to a 4 degree fovea); only the widest is shown. Black corners
-      are outside the field of view, which narrows at sprint speed.</li>
-    <li>What to look for: without voice the players have to turn their heads to find the ball and teammates. Select the player
-      who scores and watch their view in the seconds before the goal.</li>
-    <li>Each clip is one sampled game, not an evaluation.</li>
+    <li>
+<b>Model shown:</b> <code>vision112hb20a</code> (November 30, 2026), a 5.1M-parameter recurrent pixel-only policy trained by imitation
+      of a full-state teacher and then self-play RL (PPO) in 6v6 on a 50.4 × 32.6 m pitch with a 5.0 × 2.0 m goal (MuJoCo-Warp,
+      <code>SOCCER_SIM=v2</code>), with no voice and no passing reward. It beat the previous best (<code>vision111p25a</code>) by
+      <b>+0.52 ± 0.15</b> goals/game over 192 head-to-head games (93W–44D–55L), beats the held-out built-in scripted bot (<code>GRFBot</code>)
+      by <b>+3.55 ± 0.13</b> goals/game over 256 fresh games (4.38–0.84, 238W–12D–6L), and transfers zero-shot to 11v11 on a full-size goal at
+      <b>+3.03</b> goals/game. Code and checkpoint: <a href="https://github.com/tonychenxyz/soccer-rl" rel="external nofollow noopener" target="_blank">GitHub</a> ·
+      <a href="https://huggingface.co/tonychenxyz/soccer-rl" rel="external nofollow noopener" target="_blank">Hugging Face</a>.</li>
+    <li>
+<b>Self-play clips (6 goals from 20 games):</b> Both teams run the same pixel-only policy. Each clip shows the 22 seconds before a red goal
+      plus 3 seconds after at normal speed (use the speed button to slow it down). Under our strict 50-Hz per-frame pass definition,
+      <code>vision112hb20a</code> averages <b>1.11 ± 0.05</b> clean completed open-play passes out of <b>17.09</b> attempts per team per game
+      over 256 fresh games (512 team-games; 1.18 completed of 16.43 attempted across these 20 recorded games), and <b>73.8%</b> of completed passes
+      go to a teammate that was inside the passer's egocentric camera FOV within the preceding 1.5 s (<b>81.7%</b> within 3.0 s). Because self-play
+      defenders press hard, most goals still come without a completed open-play pass in the prior 15–20 s (3.6% over 256 games; 4 of 46 red goals in
+      these 20 games within the 22-second clip window): Goals 1–4 show all four red goals preceded by a red open-play pass (Goal 1 features a crisp
+      cross-pitch lofted pass #4 → #5; Goal 2 features a penalty-box layoff #2 → #6 two seconds before the finish), while Goals 5–6 show
+      a pressing turnover and a 3-player team move (#4 → #3 → #6).</li>
+    <li>
+<b>vs Built-in Bot clips (4 goals from 6 games):</b> Red is <code>vision112hb20a</code> (pixels only) against blue <code>GRFBot</code>
+      (full-state scripted AI, never seen during recent RL training). Across the 6 recorded games red outscored the bot 26–5 (6–1, 4–1, 4–0, 4–1,
+      4–2, 4–0). Notice the contrast in style: the scripted bot strings together clean passing sequences (blue arrows), while the pixel policy wins
+      mainly through aggressive pressing, intercepting bot passes, and attacking open space directly to goal.</li>
+    <li>
+<b>Updated 50-Hz pass markers:</b> Earlier versions of this page (and our legacy 10-Hz screening script) checked touches only once per 0.10 s
+      decision step and missed stoppages, which allowed blocked kicks or post-goal restarts to appear as false pass markers. Every clip on this page
+      now uses frame-exact 50-Hz tracking verified both programmatically and visually against the rendered video frames.</li>
+    <li>
+<b>The policy's eye:</b> Four nested cameras (wide 120° down to a 4° fovea); only the widest view is shown. Black corners are outside
+      the field of view, which narrows at sprint speed. Click the player who scores (or passes) to watch them scan with their head before acting.</li>
   </ul></div>
 </div>
 
 <script>
 (function () {
   const GAMES = [
-    { id: 1, label: "Goal 1", sub: "red passes #6 → #1, #6 → #4, #4 → #6; #3 scores", src: "media/game1_web.mp4?v=1130", tl: "media/game1_timeline.json?v=1130", poster: "media/game1_poster.jpg?v=1130" },
-    { id: 2, label: "Goal 2", sub: "red pass #2 → #1; #4 scores", src: "media/game2_web.mp4?v=1130", tl: "media/game2_timeline.json?v=1130", poster: "media/game2_poster.jpg?v=1130" },
-    { id: 3, label: "Goal 3", sub: "red pass #5 → #3; #3 scores", src: "media/game3_web.mp4?v=1130", tl: "media/game3_timeline.json?v=1130", poster: "media/game3_poster.jpg?v=1130" },
-    { id: 4, label: "Goal 4", sub: "red pass #6 → #1; #5 scores", src: "media/game4_web.mp4?v=1130", tl: "media/game4_timeline.json?v=1130", poster: "media/game4_poster.jpg?v=1130" },
-    { id: 5, label: "Goal 5", sub: "red pass #3 → #4; #6 scores", src: "media/game5_web.mp4?v=1130", tl: "media/game5_timeline.json?v=1130", poster: "media/game5_poster.jpg?v=1130" },
-    { id: 6, label: "Goal 6", sub: "red pass #3 → #6; #3 scores", src: "media/game6_web.mp4?v=1130", tl: "media/game6_timeline.json?v=1130", poster: "media/game6_poster.jpg?v=1130" },
+    { id: "g1", mode: "self", label: "Goal 1", passes: 1, bluePasses: 0, sub: "red pass #4 → #5 (0.60 s); #6 scores", src: "media/game1_web.mp4?v=1130b", tl: "media/game1_timeline.json?v=1130b", poster: "media/game1_poster.jpg?v=1130b" },
+    { id: "g2", mode: "self", label: "Goal 2", passes: 1, bluePasses: 0, sub: "red pass #2 → #6; #6 scores", src: "media/game2_web.mp4?v=1130b", tl: "media/game2_timeline.json?v=1130b", poster: "media/game2_poster.jpg?v=1130b" },
+    { id: "g3", mode: "self", label: "Goal 3", passes: 1, bluePasses: 0, sub: "red pass #6 → #2; #2 scores", src: "media/game3_web.mp4?v=1130b", tl: "media/game3_timeline.json?v=1130b", poster: "media/game3_poster.jpg?v=1130b" },
+    { id: "g4", mode: "self", label: "Goal 4", passes: 1, bluePasses: 0, sub: "red pass #5 → #2; #3 scores", src: "media/game4_web.mp4?v=1130b", tl: "media/game4_timeline.json?v=1130b", poster: "media/game4_poster.jpg?v=1130b" },
+    { id: "g5", mode: "self", label: "Goal 5", passes: 0, bluePasses: 1, sub: "blue pass #1 → #4, red press; #3 scores", src: "media/game5_web.mp4?v=1130b", tl: "media/game5_timeline.json?v=1130b", poster: "media/game5_poster.jpg?v=1130b" },
+    { id: "g6", mode: "self", label: "Goal 6", passes: 0, bluePasses: 0, sub: "3-player red team buildup (#4, #3, #6); #6 scores", src: "media/game6_web.mp4?v=1130b", tl: "media/game6_timeline.json?v=1130b", poster: "media/game6_poster.jpg?v=1130b" },
+    { id: "b1", mode: "bot", label: "Bot 1", passes: 0, bluePasses: 2, btn: "Bot 1 (4-0 game, #2 scores)", sub: "vs GRFBot (4-0); 2 bot passes, red intercept & #2 scores", src: "media/bot1_web.mp4?v=1130b", tl: "media/bot1_timeline.json?v=1130b", poster: "media/bot1_poster.jpg?v=1130b" },
+    { id: "b2", mode: "bot", label: "Bot 2", passes: 0, bluePasses: 4, btn: "Bot 2 (4-1 game, #6 scores)", sub: "vs GRFBot (4-1); 4 bot passes, red press & #6 scores", src: "media/bot2_web.mp4?v=1130b", tl: "media/bot2_timeline.json?v=1130b", poster: "media/bot2_poster.jpg?v=1130b" },
+    { id: "b3", mode: "bot", label: "Bot 3", passes: 0, bluePasses: 1, btn: "Bot 3 (4-1 game, #2 scores)", sub: "vs GRFBot (4-1); 1 bot pass, red steal & #2 scores", src: "media/bot3_web.mp4?v=1130b", tl: "media/bot3_timeline.json?v=1130b", poster: "media/bot3_poster.jpg?v=1130b" },
+    { id: "b4", mode: "bot", label: "Bot 4", passes: 0, bluePasses: 1, btn: "Bot 4 (4-2 game, #4 scores)", sub: "vs GRFBot (4-2); 1 bot pass, red breakaway & #4 scores", src: "media/bot4_web.mp4?v=1130b", tl: "media/bot4_timeline.json?v=1130b", poster: "media/bot4_poster.jpg?v=1130b" },
   ];
   const $ = (id) => document.getElementById(id);
   const video = document.createElement("video");
@@ -362,16 +375,21 @@
   const stadium = $("stadium"), big = $("big"), bignat = $("bignat");
   const sctx = stadium.getContext("2d"), bctx = big.getContext("2d"), nctx = bignat.getContext("2d");
   nctx.imageSmoothingEnabled = false;
-  let TL = null, sel = -1, speed = 1, cells = [], loadedId = 0;
+  let TL = null, sel = -1, speed = 1, cells = [], loadedId = "", curGame = GAMES[0];
 
-  // game buttons
   GAMES.forEach((g) => {
     const b = document.createElement("button");
-    b.textContent = g.label + " (" + g.passes + (g.passes === 1 ? " red pass, " : " red passes, ") + g.sub.split("; ").pop() + ")"; b.title = g.sub; b.onclick = () => load(g);
-    b.dataset.id = g.id; $("games").appendChild(b);
+    b.textContent = g.btn || (g.label + " (" + g.passes + (g.passes === 1 ? " red pass, " : " red passes, ") + g.sub.split("; ").pop() + ")");
+    b.title = g.sub;
+    b.onclick = () => load(g);
+    b.dataset.id = g.id;
+    b.dataset.tl = g.tl;
+    b.dataset.passes = String(g.passes);
+    if (g.bluePasses !== undefined) b.dataset.bluePasses = String(g.bluePasses);
+    const bar = g.mode === "bot" ? $("games-bot") : $("games-self");
+    bar.appendChild(b);
   });
 
-  // player strip: Auto + one cell per red player (meta.red_players)
   function buildStrip(n) {
     const strip = $("strip"); strip.innerHTML = ""; cells = [];
     const a = document.createElement("div"); a.className = "cell autobtn"; a.innerHTML = "Auto<span>closest to the ball</span>";
@@ -390,15 +408,13 @@
   function markSel() { cells.forEach((c, i) => c.el.classList.toggle("sel", (i - 1) === sel)); }
   function select(k) { sel = k; markSel(); draw(true); }
 
-  // Passes, counted as in our evaluations: a ground or lofted pass kick is completed when the next player to touch the ball
-  // is a teammate, and lost when it is an opponent (TL.passes: fr the frame the ball leaves the passer, f1 the next touch;
-  // team 0 red, 1 blue; players numbered red 0..N-1, blue N..2N-1). Pass kicks with no next toucher are not shown.
   let PASS = [], DONE = [[], []], LOST = [0, 0];
-  const TEAM = ["Red", "Blue"], COL = ["#ff4d5a", "#4da3ff"];
+  const COL = ["#ff4d5a", "#4da3ff"];
+  const teamLabel = (t) => (t === 0 ? "Red" : (curGame && curGame.mode === "bot" ? "Bot" : "Blue"));
   const shirt = (i) => "#" + (i % TL.meta.red_players + 1);
   function buildMarks() {
     const m = $("marks"), n = TL.meta.frames, fps = TL.meta.fps; m.innerHTML = "";
-    PASS = (TL.passes || []).filter((q) => q.open !== false && (q.outcome === "completed" || q.outcome === "lost"));  // open play only, as the evaluation counts
+    PASS = (TL.passes || []).filter((q) => q.open !== false && (q.outcome === "completed" || q.outcome === "lost"));
     DONE = [0, 1].map((t) => PASS.filter((q) => q.team === t && q.outcome === "completed"));
     LOST = [0, 1].map((t) => PASS.filter((q) => q.team === t && q.outcome === "lost").length);
     const pct = (f) => 100 * f / (n - 1);
@@ -407,8 +423,8 @@
       el.className = (q.team ? "b" : "r") + (ok ? "" : " miss");
       el.style.left = pct(q.fr) + "%";
       if (ok) el.style.width = "calc(" + (pct(q.f1) - pct(q.fr)) + "% + 4px)";
-      el.title = TEAM[q.team] + " " + shirt(q.from) + (ok ? " passes to " + shirt(q.to) + " (pass " + (DONE[q.team].indexOf(q) + 1) + " of " + DONE[q.team].length + ")"
-        : " passes, " + TEAM[1 - q.team].toLowerCase() + " " + shirt(q.to) + " gets the ball") + " at " + fmt(q.fr / fps);
+      el.title = teamLabel(q.team) + " " + shirt(q.from) + (ok ? " passes to " + shirt(q.to) + " (pass " + (DONE[q.team].indexOf(q) + 1) + " of " + DONE[q.team].length + ")"
+        : " passes, " + teamLabel(1 - q.team).toLowerCase() + " " + shirt(q.to) + " intercepts") + " at " + fmt(q.fr / fps);
       el.onclick = () => { video.currentTime = Math.max(0, q.fr / fps - 1); };
       m.appendChild(el);
     });
@@ -419,11 +435,10 @@
   }
   function passText(f) {
     if (!TL.passes) return "";
-    const part = (t) => "<b class='" + "rb"[t] + "'>" + TEAM[t] + "</b> completed passes: <b>" + DONE[t].filter((q) => q.f1 <= f).length +
-      "</b> of " + DONE[t].length + " <span class='dim'>(" + LOST[t] + " more went to " + TEAM[1 - t].toLowerCase() + ")</span>";
+    const part = (t) => "<b class='" + "rb"[t] + "'>" + teamLabel(t) + "</b> completed passes: <b>" + DONE[t].filter((q) => q.f1 <= f).length +
+      "</b> of " + DONE[t].length + " <span class='dim'>(" + LOST[t] + " intercepted by " + teamLabel(1 - t).toLowerCase() + ")</span>";
     return part(0) + " &nbsp;·&nbsp; " + part(1);
   }
-  // on the stadium view: a line from passer to receiver while a completed pass is on its way, and for 0.8 s after
   function drawPasses(f) {
     const fps = TL.meta.fps, hold = Math.round(0.8 * fps), uv = TL.feet_uv && TL.feet_uv[f];
     if (!uv) return;
@@ -432,20 +447,37 @@
       const a = uv[q.from], b = uv[q.to]; if (!a || !b) return;
       sctx.save();
       sctx.globalAlpha = f <= q.f1 ? 1 : 1 - (f - q.f1) / hold;
-      sctx.strokeStyle = COL[t]; sctx.lineWidth = 4; sctx.setLineDash(f <= q.f1 ? [14, 10] : []);
+      sctx.strokeStyle = COL[t]; sctx.fillStyle = COL[t]; sctx.lineWidth = 4;
+      sctx.setLineDash(f <= q.f1 ? [14, 10] : []);
       sctx.beginPath(); sctx.moveTo(a[0], a[1]); sctx.lineTo(b[0], b[1]); sctx.stroke(); sctx.setLineDash([]);
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      if (L > 28) {
+        const ux = dx / L, uy = dy / L;
+        const tx = b[0] - ux * 18, ty = b[1] - uy * 18;
+        sctx.beginPath();
+        sctx.moveTo(tx, ty);
+        sctx.lineTo(tx - ux * 18 - uy * 9, ty - uy * 18 + ux * 9);
+        sctx.lineTo(tx - ux * 18 + uy * 9, ty - uy * 18 - ux * 9);
+        sctx.closePath(); sctx.fill();
+      }
+      sctx.strokeStyle = "#ffffff"; sctx.lineWidth = 3;
+      sctx.beginPath(); sctx.ellipse(a[0], a[1], 14, 7, 0, 0, 2 * Math.PI); sctx.stroke();
+      sctx.strokeStyle = COL[t]; sctx.lineWidth = 4;
       sctx.beginPath(); sctx.ellipse(b[0], b[1], 22, 11, 0, 0, 2 * Math.PI); sctx.stroke();
-      const tag = TEAM[t] + " pass " + (k + 1);
-      sctx.font = "bold 20px sans-serif"; const w = sctx.measureText(tag).width + 12, x = (a[0] + b[0]) / 2 - w / 2, y = (a[1] + b[1]) / 2 - 13;
-      sctx.fillStyle = "rgba(0,0,0,.75)"; sctx.fillRect(x, y, w, 26);
-      sctx.fillStyle = COL[t]; sctx.fillText(tag, x + 6, y + 20);
+      const tag = teamLabel(t) + " pass " + (k + 1) + " (" + shirt(q.from) + " → " + shirt(q.to) + ")";
+      sctx.font = "bold 19px sans-serif"; const w = sctx.measureText(tag).width + 14, x = (a[0] + b[0]) / 2 - w / 2, y = (a[1] + b[1]) / 2 - 14;
+      sctx.fillStyle = "rgba(0,0,0,.78)"; sctx.fillRect(x, y, w, 28);
+      sctx.fillStyle = COL[t]; sctx.fillText(tag, x + 7, y + 20);
       sctx.restore();
     });
   }
 
   function load(g) {
-    loadedId = g.id;
-    document.querySelectorAll("#games button").forEach((b) => b.classList.toggle("on", +b.dataset.id === g.id));
+    loadedId = g.id; curGame = g;
+    document.querySelectorAll("#games-self button, #games-bot button").forEach((b) => b.classList.toggle("on", b.dataset.id === g.id));
+    $("modebar").innerHTML = g.mode === "bot"
+      ? "<b>vs Built-in Bot (GRFBot):</b> Red = egocentric vision112hb20a (pixels only, no voice) · Blue = built-in scripted bot (full state, unseen in RL). " + g.sub
+      : "<b>Self-play (6v6):</b> Both teams = egocentric vision112hb20a (pixels only, no voice). " + g.sub;
     TL = null; $("marks").innerHTML = ""; sctx.fillStyle = "#000"; sctx.fillRect(0, 0, 1600, 900);
     sctx.fillStyle = "#fff"; sctx.font = "28px sans-serif"; sctx.fillText("Loading " + g.label + "...", 40, 70);
     fetch(g.tl).then((r) => r.json()).then((t) => {
@@ -468,7 +500,6 @@
     const [sx, sy, sw, sh] = M.stadium;
     sctx.drawImage(video, sx, sy, sw, sh, 0, 0, 1600, 900);
     drawPasses(f);
-    // ring on the stadium view
     const p = TL.uv[f][who], h = TL.head_uv[f][who];
     if (p) {
       sctx.lineWidth = 4; sctx.strokeStyle = "#ffd400";
@@ -480,7 +511,6 @@
         sctx.fillStyle = "#ffd400"; sctx.fillText(tag, h[0] - w / 2 + 6, h[1] - 10);
       }
     }
-    // big POV: the auto stream at full resolution, or the selected player's tile
     if (sel < 0) { const [x, y, w, hh] = M.auto_pov; bctx.drawImage(video, x, y, w, hh, 0, 0, 900, 900); }
     else { const [x, y, w, hh] = M.pov_tiles[who]; bctx.imageSmoothingQuality = "high"; bctx.drawImage(video, x, y, w, hh, 0, 0, 900, 900); }
     const [nx, ny, nw, nh] = M.policy_inputs[who];
@@ -488,9 +518,7 @@
     const carrier = TL.carrier[f] === who ? " · has the ball" : "";
     const cap = "#" + (who + 1) + (who === 0 ? " (goalkeeper)" : "") + carrier +
       "<small>" + (sel < 0 ? "Auto: closest red player to the ball, rendered 900 px" : "Selected player, rendered " + M.pov_tiles[who][2] + " px") + "</small>";
-    if (cap !== lastCap) { $("bigcap").innerHTML = cap; lastCap = cap; }  // no DOM rewrite when unchanged
-    // strip: 22 small views copied out of the 4K frame; while playing, refresh them every 4th frame (12.5 Hz at 50 fps) so
-    // the stadium and the big view keep the full frame rate; every frame when paused, seeking or switching players
+    if (cap !== lastCap) { $("bigcap").innerHTML = cap; lastCap = cap; }
     if (!video.paused && !video.seeking && !force && (stripTick++ % 4) !== 0) return finish();
     for (let k = 0; k < M.red_players; k++) {
       const c = cells[k + 1], [x, y, w, hh] = M.pov_tiles[k], [ax, ay, aw, ah] = M.policy_inputs[k];
@@ -510,7 +538,6 @@
   let lastCap = "", lastTime = "", lastPass = "", stripTick = 0;
   const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
-  // drawing loop: once per decoded frame where supported
   if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
     const cb = () => { draw(); video.requestVideoFrameCallback(cb); };
     video.requestVideoFrameCallback(cb);
