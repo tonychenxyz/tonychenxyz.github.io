@@ -60,7 +60,7 @@
 
   <link rel="shortcut icon" href="/assets/img/dog-favicon.png?0560d50219a0b9e4f73689c93754ac7c">
 
-<link rel="stylesheet" href="/assets/css/main.css?v=1795971943">
+<link rel="stylesheet" href="/assets/css/main.css?v=1796023729">
 <link rel="canonical" href="https://tonychenxyz.github.io/research-notes/egocentric-soccer/">
 
 <!-- Light mode only: tell browsers not to darken the site (including automatic dark modes) -->
@@ -217,7 +217,7 @@
 
     <div class="container-fluid px-0 rn-host" role="main">
 <style>
-.es { --text:#1f2328; --text-2:#57606a; --border:#e5e7eb; --panel:#f6f7f9; --theme:#286ee0; --hi:#e8a400;
+.es { --text:#1f2328; --text-2:#57606a; --border:#e5e7eb; --panel:#f6f7f9; --theme:#286ee0; --hi:#e8a400; --red:#cf222e; --blue:#0969da;
   --sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-family:var(--sans); color:var(--text); font-size:16px; line-height:1.6; max-width:2200px; margin:0 auto; padding:40px clamp(12px,2vw,32px) 120px; }
 .es * { box-sizing:border-box; }
@@ -237,7 +237,20 @@
 .es .big .inset { position:absolute; right:8px; bottom:8px; width:26%; border:2px solid #fff; border-radius:4px; image-rendering:pixelated; }
 .es .big .inset-cap { position:absolute; right:10px; bottom:calc(26% + 14px); color:#fff; font-size:11px; text-shadow:0 1px 2px #000; }
 .es .ctl { display:flex; align-items:center; gap:10px; margin:10px 0 8px; }
-.es .ctl input[type=range] { flex:1; }
+.es .seekwrap { flex:1; position:relative; padding-top:24px; }
+.es .seekwrap input[type=range] { width:100%; display:block; margin:0; }
+.es .marks { position:absolute; left:8px; right:8px; top:0; height:22px; }
+.es .marks i { position:absolute; height:9px; min-width:4px; margin-left:-2px; border-radius:2px; cursor:pointer; }
+.es .marks i.r { top:0; background:var(--red); } .es .marks i.b { top:11px; background:var(--blue); }
+.es .marks i.miss { background:transparent; width:4px; }
+.es .marks i.r.miss { box-shadow:inset 0 0 0 1.5px var(--red); } .es .marks i.b.miss { box-shadow:inset 0 0 0 1.5px var(--blue); }
+.es .marks i.goal { top:0; height:20px; width:2px; min-width:2px; margin-left:-1px; background:var(--text); border-radius:0; }
+.es .marks i.goal::after { content:"goal"; position:absolute; left:5px; top:3px; font:normal 600 11px var(--sans); color:var(--text); }
+.es .passes { font-size:13.5px; margin:0 0 8px; min-height:21px; }
+.es .passes b.r { color:var(--red); } .es .passes b.b { color:var(--blue); }
+.es .passes .dim { color:var(--text-2); }
+.es .key { display:inline-block; width:12px; height:9px; border-radius:2px; vertical-align:baseline; margin:0 3px 0 8px; }
+.es .key.r { background:var(--red); } .es .key.b { background:var(--blue); } .es .key.miss { background:transparent; box-shadow:inset 0 0 0 1.5px var(--text-2); width:4px; }
 .es .ctl .t { font-variant-numeric:tabular-nums; font-size:13px; color:var(--text-2); min-width:92px; text-align:right; }
 .es .strip { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:6px; margin-top:6px; }
 .es .cell { border:2px solid transparent; border-radius:6px; padding:3px; cursor:pointer; background:var(--panel); text-align:center; }
@@ -283,14 +296,24 @@
 
   <div class="ctl">
     <button id="play">Play</button>
-    <input type="range" id="seek" min="0" max="1000" value="0">
+    <div class="seekwrap">
+      <div class="marks" id="marks"></div>
+      <input type="range" id="seek" min="0" max="1000" value="0">
+    </div>
     <span class="t" id="time">0:00 / 0:00</span>
     <button id="speed">1x</button>
   </div>
 
+  <div class="passes" id="passes"></div>
+
   <div class="strip" id="strip"></div>
   <div class="legend">Yellow ring on the stadium view = the player whose eyes you are watching. Blue outline in the strip = the
-    player Auto would show now. #1 is the goalkeeper.</div>
+    player Auto would show now. #1 is the goalkeeper.<br>
+    Above the time bar, upper row red, lower row blue:<span class="key r"></span><span class="key b"></span> a completed pass, from the kick to
+    the teammate's first touch (click one to jump to it);<span class="key miss"></span> a pass that went to the other team. On the
+    stadium view a line joins passer and receiver while a completed pass is on its way. Passes are counted as in our evaluations:
+    a ground or lofted pass kick made in open play; it is completed when the next player to touch the ball is a teammate. Free
+    kicks, throw-ins, goal kicks and throws by the goalkeeper are not counted.</div>
 
   <h2>What you are seeing</h2>
   <div class="about"><ul>
@@ -300,20 +323,21 @@
       7.32 x 2.44 m), to fit the small pitch. Both teams
       are the same pixel-only policy (self-play). Each clip is the 22 seconds before a red goal plus 3 seconds after, at normal
       speed (use the speed button to slow it down).</li>
-    <li>How the six were picked: from the 54 red goals in those games, the ones where the ball moved from one red player to
-      another most often in the 20 seconds before the goal (one goal per game), ignoring quick solo runs right after a kickoff. The buttons list the red players
-      who had the ball, in order; in every clip blue also touched the ball at some point (in self-play the ball still changes
-      team often). Over whole games this model completes more passes than the one shown here before (about 3.6 per team
-      per game against 3.3). The share of goals with a build-up is about the same: 22 of the 54 goals had at least one
-      red-to-red pass in the 20 seconds before the goal (16 of 42 for the model shown here before), but four goals had three
-      or more such passes (one before); the most was six (goal 1, where #6 and #5 exchange the ball five times in a row
-      without a blue touch before #5 scores).</li>
+    <li>How the six were picked: they are all the red goals in those games where red completed at least one pass in the 20
+      seconds before the goal, 6 of 38 (one with two passes, none with three). Goals 1, 2 and 4 are from the same game. The
+      buttons list red's completed passes in each clip; the marks above the time bar show every pass of both teams, and the
+      line below it counts them as the clip plays. A pass is counted here as in our evaluations (see the note under the
+      player). Earlier versions of this page counted every time the ball moved from one red player to another, loose balls
+      included, which runs about three times higher: by that older count 12 of the 38 goals had a build-up, against 22 of 54
+      for the model shown here before. So this model's goals come less often from passing; most are scored without a completed pass
+      in the 20 seconds before. Over whole games it completes as many passes as the previous one: 3.45 per team per game for both, each over
+      256 fresh games (in these 20 games 3.3 completed of 16.5 tried).</li>
     <li>Red: a pixel-only policy trained by imitation of a full-state teacher, then reinforcement learning in 6v6 with no voice,
       against itself and a league of 24 past versions. The reward is goals scored minus goals conceded, with each goal worth 1.0
       right after a kickoff and 0.9 after a long spell, and a conceded goal weighing 1.15 times a scored one; there is no reward
       for passing, only an exploration bonus that keeps the ball carrier trying all its options. The checkpoint shown is
-      vision110plam45b (November 29), our current best: it beat the previous best 94-24-74 (wins-draws-losses) over 192 games of
-      5 minutes, by 0.42 goals per game, both sides seeing only pixels. Each player runs the same network on its own camera stream.</li>
+      vision111p25a (November 29), our current best: it beat the previous best 104-32-56 (wins-draws-losses) over 192 games of
+      5 minutes, by 0.70 goals per game, both sides seeing only pixels. Each player runs the same network on its own camera stream.</li>
     <li>The policy's eye has four nested views (wide 120 degrees down to a 4 degree fovea); only the widest is shown. Black corners
       are outside the field of view, which narrows at sprint speed.</li>
     <li>What to look for: without voice the players have to turn their heads to find the ball and teammates. Select the player
@@ -325,12 +349,12 @@
 <script>
 (function () {
   const GAMES = [
-    { id: 1, label: "Goal 1", sub: "red touches #2 → #6 → #5 → #6 → #5 → #6 → #5, #5 scores", src: "media/game1_web.mp4", tl: "media/game1_timeline.json", poster: "media/game1_poster.jpg" },
-    { id: 2, label: "Goal 2", sub: "red touches #2 → #5 → #2 → #6 → #5, #5 scores", src: "media/game2_web.mp4", tl: "media/game2_timeline.json", poster: "media/game2_poster.jpg" },
-    { id: 3, label: "Goal 3", sub: "red touches #5 → #3 → #5 → #3 → #1, #1 scores", src: "media/game3_web.mp4", tl: "media/game3_timeline.json", poster: "media/game3_poster.jpg" },
-    { id: 4, label: "Goal 4", sub: "red touches #4 → #3 → #4 → #5 → #6, #6 scores", src: "media/game4_web.mp4", tl: "media/game4_timeline.json", poster: "media/game4_poster.jpg" },
-    { id: 5, label: "Goal 5", sub: "red touches #5 → #3, #3 scores", src: "media/game5_web.mp4", tl: "media/game5_timeline.json", poster: "media/game5_poster.jpg" },
-    { id: 6, label: "Goal 6", sub: "red touches #1 → #6, #6 scores", src: "media/game6_web.mp4", tl: "media/game6_timeline.json", poster: "media/game6_poster.jpg" },
+    { id: 1, label: "Goal 1", sub: "red passes #6 → #1, #6 → #4, #4 → #6; #3 scores", src: "media/game1_web.mp4?v=1130", tl: "media/game1_timeline.json?v=1130", poster: "media/game1_poster.jpg?v=1130" },
+    { id: 2, label: "Goal 2", sub: "red pass #2 → #1; #4 scores", src: "media/game2_web.mp4?v=1130", tl: "media/game2_timeline.json?v=1130", poster: "media/game2_poster.jpg?v=1130" },
+    { id: 3, label: "Goal 3", sub: "red pass #5 → #3; #3 scores", src: "media/game3_web.mp4?v=1130", tl: "media/game3_timeline.json?v=1130", poster: "media/game3_poster.jpg?v=1130" },
+    { id: 4, label: "Goal 4", sub: "red pass #6 → #1; #5 scores", src: "media/game4_web.mp4?v=1130", tl: "media/game4_timeline.json?v=1130", poster: "media/game4_poster.jpg?v=1130" },
+    { id: 5, label: "Goal 5", sub: "red pass #3 → #4; #6 scores", src: "media/game5_web.mp4?v=1130", tl: "media/game5_timeline.json?v=1130", poster: "media/game5_poster.jpg?v=1130" },
+    { id: 6, label: "Goal 6", sub: "red pass #3 → #6; #3 scores", src: "media/game6_web.mp4?v=1130", tl: "media/game6_timeline.json?v=1130", poster: "media/game6_poster.jpg?v=1130" },
   ];
   const $ = (id) => document.getElementById(id);
   const video = document.createElement("video");
@@ -343,7 +367,7 @@
   // game buttons
   GAMES.forEach((g) => {
     const b = document.createElement("button");
-    b.textContent = g.label + " (" + g.sub.split(", ").pop() + ")"; b.title = g.sub; b.onclick = () => load(g);
+    b.textContent = g.label + " (" + g.passes + (g.passes === 1 ? " red pass, " : " red passes, ") + g.sub.split("; ").pop() + ")"; b.title = g.sub; b.onclick = () => load(g);
     b.dataset.id = g.id; $("games").appendChild(b);
   });
 
@@ -366,14 +390,67 @@
   function markSel() { cells.forEach((c, i) => c.el.classList.toggle("sel", (i - 1) === sel)); }
   function select(k) { sel = k; markSel(); draw(true); }
 
+  // Passes, counted as in our evaluations: a ground or lofted pass kick is completed when the next player to touch the ball
+  // is a teammate, and lost when it is an opponent (TL.passes: fr the frame the ball leaves the passer, f1 the next touch;
+  // team 0 red, 1 blue; players numbered red 0..N-1, blue N..2N-1). Pass kicks with no next toucher are not shown.
+  let PASS = [], DONE = [[], []], LOST = [0, 0];
+  const TEAM = ["Red", "Blue"], COL = ["#ff4d5a", "#4da3ff"];
+  const shirt = (i) => "#" + (i % TL.meta.red_players + 1);
+  function buildMarks() {
+    const m = $("marks"), n = TL.meta.frames, fps = TL.meta.fps; m.innerHTML = "";
+    PASS = (TL.passes || []).filter((q) => q.open !== false && (q.outcome === "completed" || q.outcome === "lost"));  // open play only, as the evaluation counts
+    DONE = [0, 1].map((t) => PASS.filter((q) => q.team === t && q.outcome === "completed"));
+    LOST = [0, 1].map((t) => PASS.filter((q) => q.team === t && q.outcome === "lost").length);
+    const pct = (f) => 100 * f / (n - 1);
+    PASS.forEach((q) => {
+      const ok = q.outcome === "completed", el = document.createElement("i");
+      el.className = (q.team ? "b" : "r") + (ok ? "" : " miss");
+      el.style.left = pct(q.fr) + "%";
+      if (ok) el.style.width = "calc(" + (pct(q.f1) - pct(q.fr)) + "% + 4px)";
+      el.title = TEAM[q.team] + " " + shirt(q.from) + (ok ? " passes to " + shirt(q.to) + " (pass " + (DONE[q.team].indexOf(q) + 1) + " of " + DONE[q.team].length + ")"
+        : " passes, " + TEAM[1 - q.team].toLowerCase() + " " + shirt(q.to) + " gets the ball") + " at " + fmt(q.fr / fps);
+      el.onclick = () => { video.currentTime = Math.max(0, q.fr / fps - 1); };
+      m.appendChild(el);
+    });
+    for (let f = 1; f < n; f++) if (TL.score[f][0] !== TL.score[f - 1][0] || TL.score[f][1] !== TL.score[f - 1][1]) {
+      const el = document.createElement("i"); el.className = "goal"; el.style.left = pct(f) + "%"; el.title = "Goal at " + fmt(f / fps); m.appendChild(el);
+    }
+    lastPass = "";
+  }
+  function passText(f) {
+    if (!TL.passes) return "";
+    const part = (t) => "<b class='" + "rb"[t] + "'>" + TEAM[t] + "</b> completed passes: <b>" + DONE[t].filter((q) => q.f1 <= f).length +
+      "</b> of " + DONE[t].length + " <span class='dim'>(" + LOST[t] + " more went to " + TEAM[1 - t].toLowerCase() + ")</span>";
+    return part(0) + " &nbsp;·&nbsp; " + part(1);
+  }
+  // on the stadium view: a line from passer to receiver while a completed pass is on its way, and for 0.8 s after
+  function drawPasses(f) {
+    const fps = TL.meta.fps, hold = Math.round(0.8 * fps), uv = TL.feet_uv && TL.feet_uv[f];
+    if (!uv) return;
+    for (let t = 0; t < 2; t++) DONE[t].forEach((q, k) => {
+      if (f < q.fr || f > q.f1 + hold) return;
+      const a = uv[q.from], b = uv[q.to]; if (!a || !b) return;
+      sctx.save();
+      sctx.globalAlpha = f <= q.f1 ? 1 : 1 - (f - q.f1) / hold;
+      sctx.strokeStyle = COL[t]; sctx.lineWidth = 4; sctx.setLineDash(f <= q.f1 ? [14, 10] : []);
+      sctx.beginPath(); sctx.moveTo(a[0], a[1]); sctx.lineTo(b[0], b[1]); sctx.stroke(); sctx.setLineDash([]);
+      sctx.beginPath(); sctx.ellipse(b[0], b[1], 22, 11, 0, 0, 2 * Math.PI); sctx.stroke();
+      const tag = TEAM[t] + " pass " + (k + 1);
+      sctx.font = "bold 20px sans-serif"; const w = sctx.measureText(tag).width + 12, x = (a[0] + b[0]) / 2 - w / 2, y = (a[1] + b[1]) / 2 - 13;
+      sctx.fillStyle = "rgba(0,0,0,.75)"; sctx.fillRect(x, y, w, 26);
+      sctx.fillStyle = COL[t]; sctx.fillText(tag, x + 6, y + 20);
+      sctx.restore();
+    });
+  }
+
   function load(g) {
     loadedId = g.id;
     document.querySelectorAll("#games button").forEach((b) => b.classList.toggle("on", +b.dataset.id === g.id));
-    TL = null; sctx.fillStyle = "#000"; sctx.fillRect(0, 0, 1600, 900);
+    TL = null; $("marks").innerHTML = ""; sctx.fillStyle = "#000"; sctx.fillRect(0, 0, 1600, 900);
     sctx.fillStyle = "#fff"; sctx.font = "28px sans-serif"; sctx.fillText("Loading " + g.label + "...", 40, 70);
     fetch(g.tl).then((r) => r.json()).then((t) => {
       if (loadedId !== g.id) return;
-      TL = t; buildStrip(t.meta.red_players);
+      TL = t; buildStrip(t.meta.red_players); buildMarks();
       video.src = g.src; video.playbackRate = speed;
       video.play().then(() => { $("play").textContent = "Pause"; }).catch(() => { $("play").textContent = "Play"; });
     });
@@ -390,6 +467,7 @@
     const M = TL.meta, f = frameIndex(), auto = TL.closest[f], who = sel < 0 ? auto : sel;
     const [sx, sy, sw, sh] = M.stadium;
     sctx.drawImage(video, sx, sy, sw, sh, 0, 0, 1600, 900);
+    drawPasses(f);
     // ring on the stadium view
     const p = TL.uv[f][who], h = TL.head_uv[f][who];
     if (p) {
@@ -425,9 +503,11 @@
   function finish() {
     const d = video.duration || 0, t = video.currentTime, txt = fmt(t) + " / " + fmt(d);
     if (txt !== lastTime) { $("time").textContent = txt; lastTime = txt; }
+    const pt = TL ? passText(frameIndex()) : "";
+    if (pt !== lastPass) { $("passes").innerHTML = pt; lastPass = pt; }
     if (!seeking && d) $("seek").value = Math.round(1000 * t / d);
   }
-  let lastCap = "", lastTime = "", stripTick = 0;
+  let lastCap = "", lastTime = "", lastPass = "", stripTick = 0;
   const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
   // drawing loop: once per decoded frame where supported
