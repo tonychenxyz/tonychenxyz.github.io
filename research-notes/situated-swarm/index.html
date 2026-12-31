@@ -1,0 +1,821 @@
+---
+layout: research-note
+title: "Don't Let Your Agents Start From the Same Place"
+description: "Running parallel AI agents on the same archive usually gives you copies of the same answer. Giving each agent a single random starting document breaks mode collapse—delivering +32% to +33% higher Sharpe across GPT-6.1-Sol and Claude Opus 5.5, 70.7% earnings inflection accuracy, and 5x–8x discovery efficiency."
+date: 2026-12-30
+permalink: /research-notes/situated-swarm/
+og_url: https://tonychen.xyz/research-notes/situated-swarm/
+research_note: true
+full_width: true
+listed: true
+sitemap: false
+---
+{% raw %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  .ss {
+    --ink: #14171c;
+    --ink2: #4a515b;
+    --muted: #868e98;
+    --line: #e6e8eb;
+    --soft: #f5f6f8;
+    --a: #2f6fed;
+    --b: #f08a24;
+    --g: #0f9d6b;
+    --r: #d64545;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--sans);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 36px 24px 120px;
+    background: #ffffff;
+  }
+  .ss * { box-sizing: border-box; }
+  .ss a { color: var(--a); text-decoration: none; }
+  .ss a:hover { text-decoration: underline; }
+  .ss p { margin: 0 0 18px; color: var(--ink); }
+  .ss b, .ss strong { font-weight: 650; }
+  .ss code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    color: var(--ink);
+    background: var(--soft);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .ss mark { background: none; padding: 0 2px; color: inherit; }
+  .ss mark.a { background: linear-gradient(transparent 60%, rgba(47,111,237,.20) 60%); }
+  .ss mark.b { background: linear-gradient(transparent 60%, rgba(240,138,36,.24) 60%); }
+  .ss mark.g { background: linear-gradient(transparent 60%, rgba(15,157,107,.20) 60%); }
+
+  .ss .wide {
+    margin-left: calc(50% - min(520px, 50vw - 16px));
+    margin-right: calc(50% - min(520px, 50vw - 16px));
+  }
+
+  /* Hero */
+  .ss .hero {
+    text-align: center;
+    margin: 0 calc(50% - min(520px, 50vw - 16px)) 36px;
+  }
+  .ss .eyebrow {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .ss h1 {
+    font-size: clamp(38px, 6.2vw, 62px);
+    line-height: 1.04;
+    letter-spacing: -0.042em;
+    font-weight: 800;
+    margin: 0 0 20px;
+    color: var(--ink);
+  }
+  .ss .dek {
+    font-size: 20px;
+    line-height: 1.52;
+    color: var(--ink2);
+    max-width: 630px;
+    margin: 0 auto 24px;
+  }
+  .ss .byline {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+
+  .ss h2 {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 84px 0 18px;
+    color: var(--ink);
+    border: 0;
+  }
+  .ss h3 {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 750;
+    margin: 52px 0 14px;
+    color: var(--ink);
+  }
+
+  /* Metric strip */
+  .ss .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0 40px;
+  }
+  .ss .kpi {
+    background: var(--soft);
+    border-radius: 16px;
+    padding: 22px 22px 20px;
+  }
+  .ss .kpi-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .ss .kpi-num {
+    font-size: 35px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--a);
+    margin-bottom: 8px;
+  }
+  .ss .kpi-desc {
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: var(--ink2);
+    margin: 0;
+  }
+  @media (max-width: 720px) {
+    .ss .kpis { grid-template-columns: 1fr; }
+  }
+
+  /* Figures */
+  .ss figure.fig {
+    margin: 32px 0 38px;
+    background: var(--soft);
+    border-radius: 20px;
+    padding: 24px 26px 20px;
+  }
+  .ss figure.fig.wide {
+    margin-left: calc(50% - min(520px, 50vw - 16px));
+    margin-right: calc(50% - min(520px, 50vw - 16px));
+  }
+  .ss .fig-title {
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .ss .fig-sub {
+    font-size: 14px;
+    color: var(--ink2);
+    margin: 0 0 18px;
+    line-height: 1.45;
+  }
+  .ss .fig-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+  .ss .fig-cap {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink2);
+    margin-top: 14px;
+  }
+  .ss .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 12px;
+  }
+  .ss .leg-item { display: inline-flex; align-items: center; gap: 7px; }
+  .ss .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+  .ss .duo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 820px) {
+    .ss .duo-grid { grid-template-columns: 1fr; }
+    .ss figure.fig { padding: 18px 16px 14px; }
+  }
+
+  /* Arm cards */
+  .ss .arms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 26px 0 32px;
+  }
+  .ss .arm-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+  }
+  .ss .arm-card.featured {
+    border: 1.5px solid var(--a);
+    background: #f8faff;
+  }
+  .ss .arm-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .ss .arm-name {
+    font-size: 16.5px;
+    font-weight: 750;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .ss .arm-card p {
+    font-size: 14.5px;
+    line-height: 1.52;
+    color: var(--ink2);
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .ss .arms { grid-template-columns: 1fr; }
+  }
+
+  /* Boundary list */
+  .ss .boundary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 26px 0 32px;
+  }
+  .ss .b-card {
+    background: var(--soft);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .ss .b-card h4 {
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .ss .b-card p {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink2);
+    margin: 0 0 10px;
+  }
+  .ss .b-card p:last-child { margin-bottom: 0; }
+  @media (max-width: 720px) {
+    .ss .boundary-grid { grid-template-columns: 1fr; }
+  }
+
+  .ss footer.foot {
+    margin-top: 84px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>
+
+<article class="ss">
+
+  <header class="hero">
+    <div class="eyebrow">Research Note &middot; Multi-Agent Test-Time Compute</div>
+    <h1>Don&rsquo;t Let Your Agents<br>Start From the Same Place</h1>
+    <p class="dek">
+      Running ten independent AI agents on the same archive usually gives you ten copies of the same answer.
+      Giving each agent a single random document to start from breaks mode collapse&mdash;and turns parallel compute into genuine discovery.
+    </p>
+    <div class="byline">660+ sandboxed agent runs &middot; 3 open-universe domains &middot; GPT-6.1-Sol &amp; Claude Opus 5.5 &middot; zero internet leaks</div>
+
+    <!-- HERO CONCEPTUAL SVG -->
+    <svg class="fig-svg" viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Free Search vs Situated Swarm conceptual diagram">
+      <defs>
+        <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#f08a24"/>
+        </marker>
+        <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#2f6fed"/>
+        </marker>
+      </defs>
+      <rect x="16" y="16" width="452" height="288" rx="14" fill="#fbfbfc" stroke="#e6e8eb"/>
+      <text x="36" y="46" font-family="Inter,sans-serif" font-size="14" font-weight="750" fill="#14171c">Free Search (Arm 2)</text>
+      <text x="36" y="65" font-family="Inter,sans-serif" font-size="12.5" fill="#4a515b">Every agent scans the same corpus and converges on the loudest hotspots</text>
+
+      <g fill="#d5dae2">
+        <circle cx="72" cy="112" r="3.5"/><circle cx="110" cy="145" r="3.5"/><circle cx="88" cy="195" r="3.5"/>
+        <circle cx="145" cy="245" r="3.5"/><circle cx="210" cy="112" r="3.5"/><circle cx="255" cy="260" r="3.5"/>
+        <circle cx="330" cy="115" r="3.5"/><circle cx="395" cy="155" r="3.5"/><circle cx="425" cy="220" r="3.5"/>
+        <circle cx="365" cy="265" r="3.5"/><circle cx="165" cy="180" r="3.5"/><circle cx="285" cy="135" r="3.5"/>
+        <circle cx="120" cy="265" r="3.5"/><circle cx="410" cy="115" r="3.5"/><circle cx="295" cy="235" r="3.5"/>
+      </g>
+
+      <circle cx="240" cy="172" r="34" fill="rgba(240,138,36,0.14)" stroke="#f08a24" stroke-dasharray="4 3"/>
+      <circle cx="240" cy="172" r="9" fill="#f08a24"/>
+      <circle cx="348" cy="202" r="24" fill="rgba(240,138,36,0.12)" stroke="#f08a24" stroke-dasharray="4 3"/>
+      <circle cx="348" cy="202" r="7" fill="#f08a24"/>
+
+      <g fill="none" stroke="#f08a24" stroke-width="2" opacity="0.82" marker-end="url(#arr-b)">
+        <path d="M56,105 C120,105 160,140 226,164"/>
+        <path d="M56,130 C130,132 165,152 225,169"/>
+        <path d="M56,155 C130,158 175,166 224,172"/>
+        <path d="M56,180 C135,180 175,176 225,175"/>
+        <path d="M56,205 C135,205 178,188 228,179"/>
+        <path d="M56,230 C150,235 200,205 235,184"/>
+        <path d="M56,255 C175,260 270,235 335,208"/>
+        <path d="M56,276 C195,280 285,250 338,212"/>
+      </g>
+      <g fill="#14171c">
+        <circle cx="56" cy="105" r="4"/><circle cx="56" cy="130" r="4"/><circle cx="56" cy="155" r="4"/><circle cx="56" cy="180" r="4"/>
+        <circle cx="56" cy="205" r="4"/><circle cx="56" cy="230" r="4"/><circle cx="56" cy="255" r="4"/><circle cx="56" cy="276" r="4"/>
+      </g>
+      <text x="240" y="222" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#c7680c">6/8 agents crowded here</text>
+      <text x="348" y="241" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#c7680c">2/8</text>
+
+      <rect x="492" y="16" width="452" height="288" rx="14" fill="#f8faff" stroke="#d2e0fc"/>
+      <text x="512" y="46" font-family="Inter,sans-serif" font-size="14" font-weight="750" fill="#14171c">Situated Swarm (Arm 3)</text>
+      <text x="512" y="65" font-family="Inter,sans-serif" font-size="12.5" fill="#4a515b">Each agent gets 1 random pre-cutoff doc, then explores 1&ndash;2 hops outward</text>
+
+      <g fill="#c9d7f5">
+        <circle cx="555" cy="112" r="3.5"/><circle cx="620" cy="130" r="3.5"/><circle cx="590" cy="250" r="3.5"/>
+        <circle cx="715" cy="160" r="3.5"/><circle cx="790" cy="215" r="3.5"/><circle cx="885" cy="120" r="3.5"/>
+        <circle cx="695" cy="250" r="3.5"/><circle cx="845" cy="185" r="3.5"/><circle cx="910" cy="255" r="3.5"/>
+      </g>
+
+      <g fill="none" stroke="#2f6fed" stroke-width="2" marker-end="url(#arr-a)">
+        <path d="M535,108 Q565,98 594,104"/>
+        <path d="M540,185 Q572,165 604,174"/>
+        <path d="M545,264 Q585,268 625,256"/>
+        <path d="M675,115 Q705,98 738,108"/>
+        <path d="M668,205 Q702,190 738,204"/>
+        <path d="M775,265 Q808,248 842,260"/>
+        <path d="M812,118 Q845,104 880,115"/>
+        <path d="M820,175 Q858,162 895,180"/>
+      </g>
+      <g fill="#fff" stroke="#2f6fed" stroke-width="2.2">
+        <circle cx="535" cy="108" r="5"/><circle cx="540" cy="185" r="5"/><circle cx="545" cy="264" r="5"/>
+        <circle cx="675" cy="115" r="5"/><circle cx="668" cy="205" r="5"/><circle cx="775" cy="265" r="5"/>
+        <circle cx="812" cy="118" r="5"/><circle cx="820" cy="175" r="5"/>
+      </g>
+      <g fill="#0f9d6b">
+        <circle cx="604" cy="105" r="6"/><circle cx="614" cy="176" r="6"/><circle cx="635" cy="254" r="6"/>
+        <circle cx="748" cy="110" r="6"/><circle cx="748" cy="207" r="6"/><circle cx="852" cy="262" r="6"/>
+        <circle cx="890" cy="117" r="6"/><circle cx="905" cy="184" r="6"/>
+      </g>
+      <text x="720" y="290" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#2f6fed">8 distinct neighborhoods &rarr; low correlation, independent discoveries</text>
+    </svg>
+  </header>
+
+  <section>
+    <h2>The hidden bottleneck in parallel AI agents</h2>
+    <p>
+      When you want an AI research agent to find buried signals in a large archive&mdash;thousands of news stories, earnings calls, or clinical records&mdash;the obvious way to spend more test-time compute is to run more agents in parallel, or let each agent think longer.
+    </p>
+    <p>
+      In open-ended discovery tasks, both run straight into a wall: <strong>mode collapse</strong>. Because every agent starts from the same blank prompt and shares the same internal ranking of what looks salient, eight independent runs do not search eight corners of the archive. They search the same headline stories, open the same files, and converge on the same handful of bets. Worse, when those headline bets turn out to be wrong, the whole swarm crashes together.
+    </p>
+    <p>
+      Our fix is deliberately simple&mdash;no learned router, no offline scorer, and no cross-agent chat. We call it a <mark class="a"><strong>Situated Swarm</strong></mark>. Every agent still gets full, fair access to the entire archive. The only change is that each parallel worker is handed a <strong>non-overlapping, randomly drawn starting lead</strong> from the pre-cutoff corpus (1 document in clinical trials, or 5 verbatim excerpts in news and earnings calls) and told to begin its investigation 1&ndash;2 hops outward from there.
+    </p>
+
+    <div class="arms wide">
+      <div class="arm-card">
+        <div class="arm-label" style="color:var(--muted);">Arm 1 &middot; No Corpus</div>
+        <div class="arm-name">Prior / Quant Baseline</div>
+        <p>Sees only the target universe (market prices, trial protocols, or structured financials). No news, transcripts, or literature.</p>
+      </div>
+      <div class="arm-card">
+        <div class="arm-label" style="color:var(--b);">Arm 2 &middot; Free Search</div>
+        <div class="arm-name">Unanchored Swarm</div>
+        <p>Full read-only access to the complete pre-cutoff archive. Every worker chooses its own search queries from scratch.</p>
+      </div>
+      <div class="arm-card featured">
+        <div class="arm-label" style="color:var(--a);">Arm 3 &middot; Situated Swarm</div>
+        <div class="arm-name">Random Starting Leads</div>
+        <p>Identical archive and tools as Arm 2, plus a disjoint, outcome-blind random snippet packet to anchor each worker&rsquo;s starting neighborhood.</p>
+      </div>
+    </div>
+
+    <div class="kpis wide">
+      <div class="kpi">
+        <div class="kpi-tag">Polymarket &middot; Dual Model</div>
+        <div class="kpi-num">+32% / +33%</div>
+        <p class="kpi-desc">Higher cross-cutoff <strong>Time-Series Sharpe</strong> over Free Search on both GPT-6.1-Sol (<code>1.88</code> vs <code>1.42</code>) and Claude Opus 5.5 (<code>2.56</code> vs <code>1.92</code>).</p>
+      </div>
+      <div class="kpi">
+        <div class="kpi-tag">EPS Inflection &middot; WRDS</div>
+        <div class="kpi-num">70.7%</div>
+        <p class="kpi-desc"><strong>Weighted Inflection Accuracy</strong> across Q2 &amp; Q3 2026 (<code>78.0%</code> in Q3), beating both Free Search (<code>66.8%</code>) and quant-only (<code>51.9%</code>).</p>
+      </div>
+      <div class="kpi">
+        <div class="kpi-tag">Clinical &middot; Scaling Law</div>
+        <div class="kpi-num">5.0&times; &ndash; 8&times;</div>
+        <p class="kpi-desc">More <strong>Unique Correct Discoveries</strong> at equal compute: <code>K=8</code> Situated beats <code>K=64</code> Free Search, and beats <code>8&times;</code> longer sequential runs by <code>5&times;</code>.</p>
+      </div>
+    </div>
+
+    <p>
+      To keep the evaluation honest, we lock <strong>one canonical primary metric per task</strong>, seal every agent in a bubblewrap sandbox behind a strict host-allowlist proxy (verified <code>0</code> leaks), and evaluate strictly out-of-sample after each model&rsquo;s cutoff.
+    </p>
+  </section>
+
+  <!-- SECTION 2: SCALING BEHAVIOR -->
+  <section>
+    <h2>Why this is a true multi-agent effect</h2>
+    <p>
+      If random starting points were merely a better prompt trick, a single situated agent (<code>K = 1</code>) would already beat a single free-search agent. In fact, <strong>the exact opposite happens at <code>K = 1</code></strong>.
+    </p>
+    <p>
+      A single situated agent starts slightly <em>behind</em> free search, because anchoring one agent to a random corner of the corpus occasionally lands it in a quieter neighborhood. The magic happens the moment you scale past one agent. At <code>K = 2</code>, Situated Swarm immediately crosses over; by <code>K = 8</code> and <code>K = 64</code>, the gap explodes.
+    </p>
+
+    <figure class="fig wide">
+      <div class="fig-title">Figure 1. Parallel Scaling Crossover: Single Agents Lag, Swarms Dominate</div>
+      <div class="fig-sub">Left: Polymarket cross-cutoff Time-Series Sharpe as swarm size grows from K=1 to K=8 (8 bi-weekly cutoffs, GPT-6.1-Sol). Right: Clinical unique correct discoveries from K=1 to K=64 (192 runs, GPT-6.1-Sol).</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Free Search</span>
+        <span class="leg-item"><span class="swatch" style="background:#9aa3af;"></span>Arm 1: No Corpus</span>
+      </div>
+      <div class="duo-grid">
+        <svg class="fig-svg" viewBox="0 0 470 310" xmlns="http://www.w3.org/2000/svg">
+          <text x="20" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Polymarket TS Sharpe (T=8 cutoffs)</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="52" y1="250" x2="444" y2="250"/>
+            <line x1="52" y1="200" x2="444" y2="200"/>
+            <line x1="52" y1="150" x2="444" y2="150"/>
+            <line x1="52" y1="100" x2="444" y2="100"/>
+            <line x1="52" y1="50" x2="444" y2="50"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+            <text x="44" y="254">0.8</text><text x="44" y="204">1.1</text>
+            <text x="44" y="154">1.4</text><text x="44" y="104">1.7</text><text x="44" y="54">2.0</text>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11.5" fill="#4a515b" text-anchor="middle">
+            <text x="80" y="272">K=1</text><text x="190" y="272">K=2</text>
+            <text x="300" y="272">K=4</text><text x="410" y="272">K=8</text>
+          </g>
+          <text x="245" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Parallel agents per cutoff (20 min each)</text>
+
+          <polyline fill="none" stroke="#9aa3af" stroke-width="2.2" stroke-dasharray="5 4" points="80,185 190,180 300,175 410,175"/>
+          <g fill="#9aa3af"><circle cx="80" cy="185" r="4"/><circle cx="190" cy="180" r="4"/><circle cx="300" cy="175" r="4"/><circle cx="410" cy="175" r="4"/></g>
+          <text x="418" y="179" font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98">1.25</text>
+
+          <polyline fill="none" stroke="#f08a24" stroke-width="2.8" points="80,202 190,177 300,157 410,147"/>
+          <g fill="#f08a24"><circle cx="80" cy="202" r="4.5"/><circle cx="190" cy="177" r="4.5"/><circle cx="300" cy="157" r="4.5"/><circle cx="410" cy="147" r="4.5"/></g>
+          <text x="418" y="151" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#c7680c">1.42</text>
+
+          <polyline fill="none" stroke="#2f6fed" stroke-width="3.2" points="80,222 190,167 300,108 410,70"/>
+          <g fill="#2f6fed"><circle cx="80" cy="222" r="5"/><circle cx="190" cy="167" r="5"/><circle cx="300" cy="108" r="5"/><circle cx="410" cy="70" r="5.5"/></g>
+          <text x="418" y="74" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">1.88</text>
+
+          <text x="80" y="240" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2f6fed">0.97 (starts lower)</text>
+          <text x="305" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#2f6fed">worst cutoff: &minus;44.6% &rarr; +6.3%</text>
+          <text x="305" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#c7680c">worst stays stuck at &minus;34.9%</text>
+        </svg>
+
+        <svg class="fig-svg" viewBox="0 0 470 310" xmlns="http://www.w3.org/2000/svg">
+          <text x="20" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Clinical Unique Correct Discoveries (N=298)</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="48" y1="250" x2="444" y2="250"/>
+            <line x1="48" y1="200" x2="444" y2="200"/>
+            <line x1="48" y1="150" x2="444" y2="150"/>
+            <line x1="48" y1="100" x2="444" y2="100"/>
+            <line x1="48" y1="50" x2="444" y2="50"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+            <text x="40" y="254">0</text><text x="40" y="204">7</text>
+            <text x="40" y="154">14</text><text x="40" y="104">21</text><text x="40" y="54">28</text>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#4a515b" text-anchor="middle">
+            <text x="66" y="272">1</text><text x="126" y="272">2</text><text x="186" y="272">4</text>
+            <text x="246" y="272">8</text><text x="306" y="272">16</text><text x="366" y="272">32</text><text x="426" y="272">64</text>
+          </g>
+          <text x="245" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Parallel agents K (log scale, 20 min each)</text>
+
+          <line x1="215" y1="186" x2="426" y2="186" stroke="#2f6fed" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+          <text x="330" y="179" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#2f6fed">K=8 Situated (10.5) &gt; K=64 Free Search (9.0)</text>
+
+          <polyline fill="none" stroke="#9aa3af" stroke-width="2.2" stroke-dasharray="5 4" points="66,234 126,227 186,222 246,219 306,216 366,211 426,200"/>
+          <g fill="#9aa3af"><circle cx="66" cy="234" r="3.5"/><circle cx="246" cy="219" r="3.5"/><circle cx="426" cy="200" r="4"/></g>
+          <text x="434" y="204" font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98">7</text>
+
+          <polyline fill="none" stroke="#f08a24" stroke-width="2.8" points="66,230 126,222 186,214 246,207 306,202 366,196 426,186"/>
+          <g fill="#f08a24"><circle cx="66" cy="230" r="4"/><circle cx="126" cy="222" r="4"/><circle cx="186" cy="214" r="4"/><circle cx="246" cy="207" r="4"/><circle cx="306" cy="202" r="4"/><circle cx="366" cy="196" r="4"/><circle cx="426" cy="186" r="4.5"/></g>
+          <text x="434" y="190" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#c7680c">9</text>
+
+          <polyline fill="none" stroke="#2f6fed" stroke-width="3.2" points="66,231 126,219 186,199 246,175 306,139 366,102 426,71"/>
+          <g fill="#2f6fed"><circle cx="66" cy="231" r="4.5"/><circle cx="126" cy="219" r="4.5"/><circle cx="186" cy="199" r="4.5"/><circle cx="246" cy="175" r="5"/><circle cx="306" cy="139" r="5"/><circle cx="366" cy="102" r="5"/><circle cx="426" cy="71" r="5.5"/></g>
+          <text x="434" y="75" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">25</text>
+        </svg>
+      </div>
+      <figcaption class="fig-cap">
+        On Polymarket, scaling Free Search from 1 to 8 agents never moves its worst cutoff off <code>&minus;34.9%</code> because 7 of 8 agents pile into the same losing bracket. Situated Swarm turns a <code>&minus;44.6%</code> single-agent worst case into <code>+6.3%</code> (all 8/8 cutoffs positive). On Clinical Trials, <code>K = 64</code> Situated Swarm uncovers <strong>25/26 (96.2%)</strong> unique verified verdicts&mdash;including <strong>15/15 (100%) exclusive discoveries</strong> missed by all 128 Arm 1 &amp; Arm 2 agents.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- SECTION 3: POLYMARKET & CROSS-MODEL -->
+  <section>
+    <h2>Prediction markets: 8 cutoffs and two model families</h2>
+    <p>
+      Prediction markets are the cleanest possible testbed against knowledge-cutoff leakage: every market was actively trading between <code>20&cent;</code> and <code>80&cent;</code> at cutoff time and resolved weeks later. We paired each cutoff with a 1-month pre-cutoff Common Crawl News archive (<code>180k&ndash;270k</code> articles) and tested 8 independent bi-weekly cutoffs from August through December 2026 on <strong>GPT-6.1-Sol (high)</strong>.
+    </p>
+    <p>
+      To test cross-model generalization without any chance of memorization, we then ran <strong>Claude Opus 5.5 (medium)</strong>&mdash;released September 22, 2026&mdash;on the exact <strong>5 strictly post-release cutoffs</strong> (<code>Oct 1</code> through <code>Dec 1</code>), using the identical market databases and paired <code>random5</code> starting leads (<code>120</code> portfolios, <code>0</code> errors, <code>0</code> proxy leaks).
+    </p>
+
+    <figure class="fig wide">
+      <div class="fig-title">Figure 2. Polymarket + CC-NEWS: Crash Resilience and Cross-Model Generalization</div>
+      <div class="fig-sub">Left: Bi-weekly portfolio returns across all 8 cutoffs on GPT-6.1-Sol (192 portfolios). Right: Paired Time-Series Sharpe on the 5 strictly post-release cutoffs (Oct 1 &ndash; Dec 1) across both GPT-6.1-Sol and Claude Opus 5.5.</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm (random5)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Free Search (full_news)</span>
+      </div>
+      <div class="duo-grid">
+        <svg class="fig-svg" viewBox="0 0 490 310" xmlns="http://www.w3.org/2000/svg">
+          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">GPT-6.1-Sol: 8 Bi-Weekly Cutoffs (Arm 3 = 8/8 Positive)</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="46" y1="265" x2="474" y2="265"/>
+            <line x1="46" y1="150" x2="474" y2="150"/>
+            <line x1="46" y1="92" x2="474" y2="92"/>
+          </g>
+          <line x1="46" y1="207" x2="474" y2="207" stroke="#868e98" stroke-width="1.2"/>
+          <g font-family="JetBrains Mono,monospace" font-size="10.5" fill="#868e98" text-anchor="end">
+            <text x="40" y="268">-50%</text><text x="40" y="211">0%</text>
+            <text x="40" y="154">+50%</text><text x="40" y="96">+100%</text>
+          </g>
+          <rect x="60" y="64" width="14" height="143" rx="3" fill="#f08a24"/><rect x="76" y="101" width="14" height="106" rx="3" fill="#2f6fed"/>
+          <rect x="112" y="124" width="14" height="83" rx="3" fill="#f08a24"/><rect x="128" y="104" width="14" height="103" rx="3" fill="#2f6fed"/>
+          <rect x="164" y="142" width="14" height="65" rx="3" fill="#f08a24"/><rect x="180" y="200" width="14" height="7" rx="2" fill="#2f6fed"/>
+          <rect x="216" y="148" width="14" height="59" rx="3" fill="#f08a24"/><rect x="232" y="123" width="14" height="84" rx="3" fill="#2f6fed"/>
+          <rect x="268" y="73" width="14" height="134" rx="3" fill="#f08a24"/><rect x="284" y="133" width="14" height="74" rx="3" fill="#2f6fed"/>
+          <rect x="320" y="100" width="14" height="107" rx="3" fill="#f08a24"/><rect x="336" y="133" width="14" height="74" rx="3" fill="#2f6fed"/>
+          <rect x="372" y="207" width="14" height="40" rx="3" fill="#d64545"/><rect x="388" y="187" width="14" height="20" rx="3" fill="#2f6fed"/>
+          <rect x="424" y="102" width="14" height="105" rx="3" fill="#f08a24"/><rect x="440" y="108" width="14" height="99" rx="3" fill="#2f6fed"/>
+
+          <text x="379" y="260" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#d64545">&minus;34.9%</text>
+          <text x="395" y="181" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#2f6fed">+16.9%</text>
+
+          <g font-family="JetBrains Mono,monospace" font-size="10" fill="#4a515b" text-anchor="middle">
+            <text x="75" y="286">08-15</text><text x="127" y="286">09-01</text><text x="179" y="286">09-15</text>
+            <text x="231" y="286">10-01</text><text x="283" y="286">10-15</text><text x="335" y="286">11-01</text>
+            <text x="387" y="286" font-weight="700" fill="#14171c">11-15</text><text x="439" y="286">12-01</text>
+          </g>
+        </svg>
+
+        <svg class="fig-svg" viewBox="0 0 450 310" xmlns="http://www.w3.org/2000/svg">
+          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Same 5 Post-Release Cutoffs: Both Models Win</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="48" y1="250" x2="428" y2="250"/>
+            <line x1="48" y1="185" x2="428" y2="185"/>
+            <line x1="48" y1="120" x2="428" y2="120"/>
+            <line x1="48" y1="55" x2="428" y2="55"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+            <text x="40" y="254">0.0</text><text x="40" y="189">1.0</text>
+            <text x="40" y="124">2.0</text><text x="40" y="59">3.0</text>
+          </g>
+
+          <rect x="86" y="181" width="52" height="69" rx="6" fill="#f08a24"/>
+          <rect x="146" y="99" width="52" height="151" rx="6" fill="#2f6fed"/>
+          <text x="112" y="173" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#c7680c">1.06</text>
+          <text x="172" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">2.33</text>
+          <text x="142" y="272" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#14171c">GPT-6.1-Sol (high)</text>
+          <text x="142" y="289" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#0f9d6b">+120% TS Sharpe</text>
+
+          <rect x="266" y="125" width="52" height="125" rx="6" fill="#f08a24"/>
+          <rect x="326" y="84" width="52" height="166" rx="6" fill="#2f6fed"/>
+          <text x="292" y="117" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#c7680c">1.92</text>
+          <text x="352" y="75" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">2.56</text>
+          <text x="322" y="272" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#14171c">Claude Opus 5.5 (med)</text>
+          <text x="322" y="289" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#0f9d6b">+33% Sharpe &middot; +11.1 pp Ret</text>
+        </svg>
+      </div>
+      <figcaption class="fig-cap">
+        Across all 8 cutoffs on GPT-6.1-Sol, Situated Swarm lifts <strong>Time-Series Sharpe from <code>1.42</code> to <code>1.88</code> (+32%)</strong>, slashes <code>CVaR5</code> tail loss by <strong>64%</strong> (<code>&minus;5.4%</code> vs <code>&minus;14.9%</code>), discovers <strong>29% more</strong> unique profitable markets (<code>112</code> vs <code>87</code>), and wins every per-market liquidity cap from <code>$3.5k</code> to <code>$10k</code>. On Claude Opus 5.5, Situated Swarm wins outright on <em>both</em> raw return (<code>+63.4%</code> vs <code>+52.3%</code>) and pure information-driven <code>YES</code> trades (<code>+51.1%</code> vs <code>+35.1%</code> ROI, <code>+16.0 pp</code>).
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- SECTION 4: NON-TRADING FUNDAMENTALS (EPS) -->
+  <section>
+    <h2>Beyond trading: corporate earnings inflections</h2>
+    <p>
+      Does Situated Swarm still work when there is no market pricing game and no trading policy&mdash;just pure fundamental forecasting? We built a clean corporate finance benchmark over <code>~1,950</code> liquid US stocks from WRDS I/B/E/S across <strong>Q2 and Q3 2026</strong> (<code>96</code> analyst runs total).
+    </p>
+    <p>
+      Instead of raw beat/miss (which has a ~65% structural beat bias in US equities), we grade each analyst&rsquo;s conviction-weighted calls on <strong>EPS Surprise Inflection</strong>: whether the company&rsquo;s surprise accelerates or decelerates relative to its own trailing 4-quarter median (exact <code>50/50</code> zero-bias baseline). Our single primary metric is <strong>Weighted Inflection Accuracy (<code>wAcc</code>)</strong>.
+    </p>
+
+    <figure class="fig wide">
+      <div class="fig-title">Figure 3. Corporate Earnings Inflection (Q2 &amp; Q3 2026, WRDS I/B/E/S)</div>
+      <div class="fig-sub">Weighted Inflection Direction Accuracy across 1,903&ndash;1,964 US stocks (16 analysts/arm/quarter, GPT-6.1-Sol high). Dashed line marks the 50% zero-bias random baseline.</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:#9aa3af;"></span>Arm 1: Quant / Financials Only</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Full Transcripts</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm (random5)</span>
+      </div>
+      <svg class="fig-svg" viewBox="0 0 920 275" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#eef0f3" stroke-width="1">
+          <line x1="56" y1="225" x2="885" y2="225"/>
+          <line x1="56" y1="190" x2="885" y2="190"/>
+          <line x1="56" y1="121" x2="885" y2="121"/>
+          <line x1="56" y1="52" x2="885" y2="52"/>
+        </g>
+        <line x1="56" y1="156" x2="885" y2="156" stroke="#868e98" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <text x="880" y="150" text-anchor="end" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#868e98">50% zero-bias baseline</text>
+
+        <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+          <text x="48" y="229">30%</text><text x="48" y="194">40%</text>
+          <text x="48" y="160">50%</text><text x="48" y="125">60%</text><text x="48" y="56">80%</text>
+        </g>
+
+        <rect x="96" y="186" width="54" height="39" rx="5" fill="#9aa3af"/>
+        <rect x="158" y="100" width="54" height="125" rx="5" fill="#f08a24"/>
+        <rect x="220" y="110" width="54" height="115" rx="5" fill="#2f6fed"/>
+        <text x="123" y="179" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">41.3%</text>
+        <text x="185" y="92" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#c7680c">66.2%</text>
+        <text x="247" y="102" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">63.4%</text>
+        <text x="185" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#14171c">Q2 2026 (Hormuz oil shock)</text>
+
+        <rect x="374" y="113" width="54" height="112" rx="5" fill="#9aa3af"/>
+        <rect x="436" y="96" width="54" height="129" rx="5" fill="#f08a24"/>
+        <rect x="498" y="59" width="54" height="166" rx="5" fill="#2f6fed"/>
+        <text x="401" y="106" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">62.5%</text>
+        <text x="463" y="88" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#c7680c">67.3%</text>
+        <text x="525" y="51" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#2f6fed">78.0%</text>
+        <text x="463" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#14171c">Q3 2026 (dispersed season)</text>
+
+        <rect x="652" y="149" width="56" height="76" rx="5" fill="#9aa3af"/>
+        <rect x="716" y="98" width="56" height="127" rx="5" fill="#f08a24"/>
+        <rect x="780" y="84" width="56" height="141" rx="5" fill="#2f6fed"/>
+        <text x="680" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">51.9%</text>
+        <text x="744" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="700" fill="#c7680c">66.8%</text>
+        <text x="808" y="76" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">70.7%</text>
+        <text x="744" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13.5" font-weight="800" fill="#2f6fed">Q2 + Q3 Pooled</text>
+      </svg>
+      <figcaption class="fig-cap">
+        In Q2, Free Search piled into a single macro windfall (Hormuz oil tankers/refiners) for a high raw mean (<code>+2.23%</code>), only to fall to <code>+0.68%</code> and lose to Wall Street consensus (<code>MAE Skill &minus;0.100%</code>) in Q3. Situated Swarm stayed rock-solid across both regimes (<code>+1.09%</code> Q2, <code>+1.12%</code> Q3), beating Wall Street consensus in <strong>both</strong> quarters (pooled <code>MAE Skill +0.168%</code>), reading <strong>2.13&times;</strong> more transcripts (<code>680</code> vs <code>320</code>), and winning Q3 on every single metric (<code>wAcc 78.0%</code>, <code>Swarm Boot Sharpe 2.15</code> vs <code>1.20</code>).
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- SECTION 5: REFUTING SEQUENTIAL COMPUTE -->
+  <section>
+    <h2>Can&rsquo;t you just let Free Search think 8&times; longer?</h2>
+    <p>
+      The most natural objection to Situated Swarm is simple: <em>&ldquo;Maybe Free Search only crowded into obvious answers because 20 minutes wasn&rsquo;t enough. Give each unanchored agent 40, 80, or 160 minutes, and it will naturally branch out.&rdquo;</em>
+    </p>
+    <p>
+      We tested this counter-hypothesis directly on both <strong>Clinical Trials</strong> (<code>24</code> runs, <code>0</code> errors) and <strong>Polymarket</strong> (<code>48</code> runs across the most crowded cutoff and the crash cutoff, <code>0</code> errors). The result is the opposite of what intuition suggests: <mark class="b"><strong>longer sequential thinking makes mode collapse worse.</strong></mark>
+    </p>
+
+    <figure class="fig wide">
+      <div class="fig-title">Figure 4. Parallel Situated Scaling &ne; Sequential Thinking Scaling</div>
+      <div class="fig-sub">Giving Free Search 2&times;, 4&times;, and 8&times; more wall-clock time (40m &rarr; 80m &rarr; 160m) fails to break mode collapse on either Clinical Trials or Polymarket.</div>
+      <div class="duo-grid">
+        <svg class="fig-svg" viewBox="0 0 470 315" xmlns="http://www.w3.org/2000/svg">
+          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Clinical Arm 2 Crowding Rises Monotonically</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="50" y1="245" x2="444" y2="245"/>
+            <line x1="50" y1="191" x2="444" y2="191"/>
+            <line x1="50" y1="136" x2="444" y2="136"/>
+            <line x1="50" y1="82" x2="444" y2="82"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+            <text x="42" y="249">0.0</text><text x="42" y="195">0.2</text>
+            <text x="42" y="140">0.4</text><text x="42" y="86">0.6</text>
+          </g>
+          <line x1="50" y1="190" x2="444" y2="190" stroke="#2f6fed" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="247" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#2f6fed">Arm 3 Situated (K=64&times;20m, same 1,280m): jacc 0.202 &middot; 25 discoveries</text>
+
+          <polyline fill="none" stroke="#d64545" stroke-width="3.2" points="90,126 195,115 300,101 405,80"/>
+          <g fill="#d64545">
+            <circle cx="90" cy="126" r="5"/><circle cx="195" cy="115" r="5"/>
+            <circle cx="300" cy="101" r="5"/><circle cx="405" cy="80" r="6"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700" fill="#b93232" text-anchor="middle">
+            <text x="90" y="114">0.437</text><text x="195" y="103">0.479</text>
+            <text x="300" y="89">0.530</text><text x="405" y="68">0.607</text>
+          </g>
+          <g font-family="Inter,sans-serif" font-size="10.5" fill="#4a515b" text-anchor="middle">
+            <text x="90" y="146">6.1 ok</text><text x="195" y="135">5/6 ok</text>
+            <text x="300" y="121">5/6 ok</text><text x="405" y="101" font-weight="700" fill="#b93232">5/6 ok (Acc 87.5%)</text>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#4a515b" text-anchor="middle">
+            <text x="90" y="268">20m (1&times;)</text><text x="195" y="268">40m (2&times;)</text>
+            <text x="300" y="268">80m (4&times;)</text><text x="405" y="268">160m (8&times;)</text>
+          </g>
+          <text x="247" y="295" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Arm 2 sequential duration (n=8 agents; higher Jaccard = worse crowding)</text>
+        </svg>
+
+        <svg class="fig-svg" viewBox="0 0 470 315" xmlns="http://www.w3.org/2000/svg">
+          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Polymarket: 1&times; Situated Beats 8&times; Sequential</text>
+          <g stroke="#eef0f3" stroke-width="1">
+            <line x1="48" y1="245" x2="446" y2="245"/>
+            <line x1="48" y1="182" x2="446" y2="182"/>
+            <line x1="48" y1="118" x2="446" y2="118"/>
+            <line x1="48" y1="55" x2="446" y2="55"/>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
+            <text x="40" y="249">0</text><text x="40" y="186">15</text>
+            <text x="40" y="122">30</text><text x="40" y="59">45</text>
+          </g>
+          <rect x="66" y="165" width="50" height="80" rx="5" fill="#f3b270"/>
+          <rect x="140" y="148" width="50" height="97" rx="5" fill="#f09a45"/>
+          <rect x="214" y="144" width="50" height="101" rx="5" fill="#f08a24"/>
+          <rect x="288" y="114" width="50" height="131" rx="5" fill="#d9710e"/>
+          <rect x="372" y="72" width="56" height="173" rx="6" fill="#2f6fed"/>
+
+          <g font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle">
+            <text x="91" y="157" fill="#a85c10">19</text>
+            <text x="165" y="140" fill="#a85c10">23</text>
+            <text x="239" y="136" fill="#a85c10">24</text>
+            <text x="313" y="106" fill="#a85c10">31</text>
+            <text x="400" y="64" font-size="13.5" fill="#2f6fed">41</text>
+          </g>
+          <g font-family="Inter,sans-serif" font-size="10" fill="#868e98" text-anchor="middle">
+            <text x="91" y="210" fill="#fff" font-weight="600">.33</text>
+            <text x="165" y="200" fill="#fff" font-weight="600">.37</text>
+            <text x="239" y="198" fill="#fff" font-weight="600">.37</text>
+            <text x="313" y="182" fill="#fff" font-weight="600">.32</text>
+            <text x="400" y="160" fill="#fff" font-weight="700">jacc .16</text>
+          </g>
+          <g font-family="JetBrains Mono,monospace" font-size="10.5" fill="#4a515b" text-anchor="middle">
+            <text x="91" y="268">A2 20m</text><text x="165" y="268">A2 40m</text>
+            <text x="239" y="268">A2 80m</text><text x="313" y="268">A2 160m</text>
+            <text x="400" y="268" font-weight="700" fill="#2f6fed">A3 20m</text>
+          </g>
+          <text x="247" y="295" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Distinct markets across 08-15 + 11-15 (white label = mean pick Jaccard)</text>
+        </svg>
+      </div>
+      <figcaption class="fig-cap">
+        Why does thinking longer make crowding worse? Because every unanchored agent uses the extra time to exhaustively find the exact same global consensus hotspots. At <code>160 min</code> on Clinical Trials, Arm 2&rsquo;s pairwise overlap climbs from <code>0.437</code> to <code>0.607</code>, discoveries stay frozen at <code>5/6</code>, and accuracy drops from <code>95.8%</code> to <code>87.5%</code> as 3/8 agents over-search into the same false positive. On Polymarket&rsquo;s crowded <code>08-15</code> cutoff, even <code>8&times;</code> compute (<code>160m</code>, ~800 commands/agent) leaves Arm 2 at <code>jacc = 0.531</code>&mdash;still <strong>2.8&times; more crowded</strong> than <code>1&times; (20m)</code> Situated Swarm.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- SECTION 6: AGGREGATORS & BOUNDARY CONDITIONS -->
+  <section>
+    <h2>Do you need a Stage-2 LLM Aggregator? And where does Situated Swarm stop working?</h2>
+    <p>
+      Once a swarm finishes exploring, you have two ways to combine its work: <strong>mechanical pooling</strong> (equal-weight portfolio averaging or vote consensus) or a <strong>Stage-2 LLM Aggregator</strong> that reads all worker traces, memos, and the full corpus to produce one unified final output.
+    </p>
+    <p>
+      We tested 8&times;-repeated Stage-2 LLM Aggregators across three completely different task families&mdash;and the pattern is surprisingly sharp:
+    </p>
+
+    <div class="boundary-grid wide">
+      <div class="b-card">
+        <h4>1. Open Scientific Discovery (Clinical) &rarr; Aggregator Amplifies Diversity</h4>
+        <p>When workers uncover genuinely distinct leads, a trace-auditing Chief Reviewer separates deep empirical finds from superficial consensus. On <code>N = 298</code> trials, Arm 3&rsquo;s 8&times; Aggregator hits <strong><code>100.0% &plusmn; 0.0%</code></strong> on <code>Acc@10</code> (vs <code>96.3%</code> Arm 2, <code>88.8%</code> Arm 1).</p>
+        <p>On the harder <code>N = 153</code> Equipoise cohort (filtered to contested priors), Arm 3&rsquo;s Aggregator beats Arm 2 by <strong><code>+5.6 pp</code> (<code>+1.3 SD</code>)</strong> on <code>Acc@20</code> (<code>81.2%</code> vs <code>75.6%</code>) and <code>+13.8 pp</code> on <code>Failure-P@10</code> (<code>83.8%</code> vs <code>70.0%</code>).</p>
+      </div>
+      <div class="b-card">
+        <h4>2. Single-Target Optimization (GPU Kernels) &rarr; No Meaningful Gain</h4>
+        <p>When every agent shares one explicit optimization target and a single deterministic benchmark (Triton/CUDA kernels for <code>Gated DeltaNet</code> and <code>TriMul</code>), Free Search already explores the right primitives.</p>
+        <p>Across 8&times; 30-minute Aggregators on both one-stage and two-stage workers, Arm 3 and Arm 2 finish statistically tied within <code>&lt; 0.6 SD</code>: <code>TriMul</code> <code>14.97&times;</code> vs <code>14.89&times;</code>; <code>DeltaNet</code> <code>80.74&times;</code> vs <code>79.62&times;</code> (and <code>68.7&times;</code> vs <code>70.6&times;</code> on H200 <code>random5</code>).</p>
+      </div>
+      <div class="b-card">
+        <h4>3. Risk-Bearing Portfolios (Stocks &amp; Markets) &rarr; Pool Directly, Don&rsquo;t Re-Collapse</h4>
+        <p>In financial portfolios, passing 10 diverse Situated Swarm workers into a single LLM Synthesizer backfired badly (<code>random1_synth</code> averaged <code>&minus;6.4%</code>, Sharpe <code>&minus;3.24</code>): the synthesizer collapsed 10 independent books back into 3&ndash;4 correlated consensus bets.</p>
+        <p>Simply <strong>pooling the swarm&rsquo;s positions directly</strong> preserves the low correlation that drives Polymarket&rsquo;s <code>+32% / +33%</code> Sharpe jump and EPS&rsquo;s <code>2.70</code> pooled Sharpe.</p>
+      </div>
+      <div class="b-card">
+        <h4>4. Honest Caveats We Caught in Auditing</h4>
+        <p><strong>CT.gov reporting lag:</strong> Filtering clinical trials by <code>ResultsFirstPostDate</code> lets in trials whose <code>primary_completion</code> was in 2023&ndash;2025 (already press-released). On Claude Opus 5.5 (<code>N=119</code>), strong parametric recall pushed <code>Arm 1</code> to <code>91.7%</code>, causing 15/16 Arm 3 agents to abandon their starting point for memorized blockbusters. Strictly prospective markets (Polymarket, Q3 EPS) have zero such shortcut.</p>
+        <p><strong>Q4 Polymarket NO-strip bias:</strong> On Q4 multi-bracket election markets, <code>Arm 1 (no_news)</code> earns high paper returns by buying 86&ndash;99% <code>NO</code> without reading any news. Comparing the two news-reading arms (and pure <code>YES</code> trades, where Arm 3 leads by <code>+16 pp</code>) isolates true information discovery.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: TAKEAWAY -->
+  <section>
+    <h2>The takeaway</h2>
+    <p>
+      Test-time compute for open-ended agents is not just about thinking <em>harder</em> or running <em>more copies</em>. Without exogenous diversity, both axes collapse onto the same small slice of the world: parallel agents correlate, and longer sequential sessions converge even more tightly.
+    </p>
+    <p>
+      Handing each parallel agent a single random, outcome-blind starting point inside the same shared archive costs nothing, requires zero orchestration, and turns correlated copies into an independent discovery swarm&mdash;delivering <mark class="g"><strong>+32% to +33% higher Sharpe</strong></mark> across two frontier model families on live post-release prediction markets, <strong>70.7%</strong> fundamental earnings inflection accuracy, and <strong>5&times;&ndash;8&times;</strong> compute efficiency in scientific discovery.
+    </p>
+
+    <footer class="foot">
+      All experiments ran inside bubblewrap sandboxes with allowlist-only network proxies (verified 0 external leaks) and strict pre-cutoff data snapshots. Code and run manifests live in the <code>jev-graph</code> repository under <code>experiments/polymarket_news/</code>, <code>experiments/eps_surprise_61/</code>, <code>experiments/clinical_situated_61/</code>, and <code>experiments/kernel_situated_swarm/</code>.
+    </footer>
+  </section>
+
+</article>
+{% endraw %}
