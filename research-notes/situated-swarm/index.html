@@ -16,12 +16,12 @@
   
   
     
-      Don't Let Your Agents Start From the Same Place | Tony Chen
+      64 Agents, 10 Ideas | Tony Chen
     
   
 </title>
 <meta name="author" content="Haozhe (Tony) Chen ">
-<meta name="description" content="Running parallel AI agents on the same archive usually gives you copies of the same answer. Giving each agent a single random starting document breaks mode collapse—delivering +32% to +33% higher Sharpe across GPT-6.1-Sol and Claude Opus 5.5, 70.7% earnings inflection accuracy, and 5x–8x discovery efficiency.">
+<meta name="description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
 
   <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website">
 
@@ -29,6 +29,21 @@
 
 
 
+
+  <!-- Per-page link preview (image, plus a looping video when og_video is set; iMessage plays og:video inline); site-wide OG tags stay off -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tony Chen">
+  <meta property="og:title" content="64 Agents, 10 Ideas">
+  <meta property="og:description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
+  <meta property="og:url" content="https://tonychen.xyz/research-notes/situated-swarm/">
+  <meta property="og:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="64 Agents, 10 Ideas">
+  <meta name="twitter:description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
+  <meta name="twitter:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png">
 
 
 
@@ -60,7 +75,7 @@
 
   <link rel="shortcut icon" href="/assets/img/dog-favicon.png?0560d50219a0b9e4f73689c93754ac7c">
 
-<link rel="stylesheet" href="/assets/css/main.css?v=1798692389">
+<link rel="stylesheet" href="/assets/css/main.css?v=1798700086">
 <link rel="canonical" href="https://tonychenxyz.github.io/research-notes/situated-swarm/">
 
 <!-- Light mode only: tell browsers not to darken the site (including automatic dark modes) -->
@@ -218,813 +233,259 @@
 
 
     <div class="container-fluid px-0 rn-host" role="main">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&amp;display=swap" rel="stylesheet">
 <style>
-  .ss {
-    --ink: #14171c;
-    --ink2: #4a515b;
-    --muted: #868e98;
-    --line: #e6e8eb;
-    --soft: #f5f6f8;
-    --a: #2f6fed;
-    --b: #f08a24;
-    --g: #0f9d6b;
-    --r: #d64545;
-    --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-family: var(--sans);
-    color: var(--ink);
-    font-size: 17px;
-    line-height: 1.72;
-    -webkit-font-smoothing: antialiased;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 36px 24px 120px;
-    background: #ffffff;
-  }
-  .ss * { box-sizing: border-box; }
-  .ss a { color: var(--a); text-decoration: none; }
-  .ss a:hover { text-decoration: underline; }
-  .ss p { margin: 0 0 18px; color: var(--ink); }
-  .ss b, .ss strong { font-weight: 650; }
-  .ss code {
-    font-family: var(--mono);
-    font-size: 0.88em;
-    color: var(--ink);
-    background: var(--soft);
-    padding: 1px 5px;
-    border-radius: 5px;
-  }
-  .ss mark { background: none; padding: 0 2px; color: inherit; }
-  .ss mark.a { background: linear-gradient(transparent 60%, rgba(47,111,237,.20) 60%); }
-  .ss mark.b { background: linear-gradient(transparent 60%, rgba(240,138,36,.24) 60%); }
-  .ss mark.g { background: linear-gradient(transparent 60%, rgba(15,157,107,.20) 60%); }
-
-  .ss .wide {
-    margin-left: calc(50% - min(520px, 50vw - 16px));
-    margin-right: calc(50% - min(520px, 50vw - 16px));
-  }
-
-  /* Hero */
-  .ss .hero {
-    text-align: center;
-    margin: 0 calc(50% - min(520px, 50vw - 16px)) 36px;
-  }
-  .ss .eyebrow {
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
-  .ss h1 {
-    font-size: clamp(38px, 6.2vw, 62px);
-    line-height: 1.04;
-    letter-spacing: -0.042em;
-    font-weight: 800;
-    margin: 0 0 20px;
-    color: var(--ink);
-  }
-  .ss .dek {
-    font-size: 20px;
-    line-height: 1.52;
-    color: var(--ink2);
-    max-width: 630px;
-    margin: 0 auto 24px;
-  }
-  .ss .byline {
-    font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 26px;
-  }
-
-  .ss h2 {
-    font-size: clamp(28px, 4vw, 36px);
-    line-height: 1.12;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-    margin: 84px 0 18px;
-    color: var(--ink);
-    border: 0;
-  }
-  .ss h3 {
-    font-size: 22px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    font-weight: 750;
-    margin: 52px 0 14px;
-    color: var(--ink);
-  }
-
-  /* Metric strip */
-  .ss .kpis {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin: 32px 0 40px;
-  }
-  .ss .kpi {
-    background: var(--soft);
-    border-radius: 16px;
-    padding: 22px 22px 20px;
-  }
-  .ss .kpi-tag {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .ss .kpi-num {
-    font-size: 35px;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: var(--a);
-    margin-bottom: 8px;
-  }
-  .ss .kpi-desc {
-    font-size: 14.5px;
-    line-height: 1.48;
-    color: var(--ink2);
-    margin: 0;
-  }
-  @media (max-width: 720px) {
-    .ss .kpis { grid-template-columns: 1fr; }
-  }
-
-  /* Figures */
-  .ss figure.fig {
-    margin: 32px 0 38px;
-    background: var(--soft);
-    border-radius: 20px;
-    padding: 24px 26px 20px;
-  }
-  .ss figure.fig.wide {
-    margin-left: calc(50% - min(520px, 50vw - 16px));
-    margin-right: calc(50% - min(520px, 50vw - 16px));
-  }
-  .ss .fig-title {
-    font-size: 16px;
-    font-weight: 750;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    margin: 0 0 4px;
-  }
-  .ss .fig-sub {
-    font-size: 14px;
-    color: var(--ink2);
-    margin: 0 0 18px;
-    line-height: 1.45;
-  }
-  .ss .fig-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    background: #fff;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-  }
-  .ss .fig-cap {
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: var(--ink2);
-    margin-top: 14px;
-  }
-  .ss .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink2);
-    margin-bottom: 12px;
-  }
-  .ss .leg-item { display: inline-flex; align-items: center; gap: 7px; }
-  .ss .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-
-  .ss .duo-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-  }
-  @media (max-width: 820px) {
-    .ss .duo-grid { grid-template-columns: 1fr; }
-    .ss figure.fig { padding: 18px 16px 14px; }
-  }
-
-  /* Arm cards */
-  .ss .arms {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin: 26px 0 32px;
-  }
-  .ss .arm-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 18px 18px 16px;
-  }
-  .ss .arm-card.featured {
-    border: 1.5px solid var(--a);
-    background: #f8faff;
-  }
-  .ss .arm-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .ss .arm-name {
-    font-size: 16.5px;
-    font-weight: 750;
-    margin: 0 0 8px;
-    color: var(--ink);
-  }
-  .ss .arm-card p {
-    font-size: 14.5px;
-    line-height: 1.52;
-    color: var(--ink2);
-    margin: 0;
-  }
-  @media (max-width: 760px) {
-    .ss .arms { grid-template-columns: 1fr; }
-  }
-
-  /* Boundary list */
-  .ss .boundary-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 26px 0 32px;
-  }
-  .ss .b-card {
-    background: var(--soft);
-    border-radius: 16px;
-    padding: 20px 22px;
-  }
-  .ss .b-card h4 {
-    font-size: 16px;
-    font-weight: 750;
-    margin: 0 0 10px;
-    color: var(--ink);
-  }
-  .ss .b-card p {
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--ink2);
-    margin: 0 0 10px;
-  }
-  .ss .b-card p:last-child { margin-bottom: 0; }
-  @media (max-width: 720px) {
-    .ss .boundary-grid { grid-template-columns: 1fr; }
-  }
-
-  .ss footer.foot {
-    margin-top: 84px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
+.ss{--ink:#1f2328;--ink2:#4b535d;--line:#e5e7eb;--free:#f08a24;--sit:#2f6fed;--none:#8b939e;--sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-family:var(--sans);color:var(--ink);background:#fff;font-size:18px;line-height:1.68;max-width:700px;margin:0 auto;padding:44px 22px 120px;-webkit-font-smoothing:antialiased}
+.ss *{box-sizing:border-box}
+.ss p{margin:0 0 20px;color:var(--ink)}
+.ss a{color:#286ee0}
+.ss h1{font-size:clamp(42px,8vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:750;margin:0 0 18px;color:var(--ink)}
+.ss .dek{font-size:clamp(19px,2.6vw,22px);line-height:1.45;color:var(--ink2);margin:0 0 14px}
+.ss .by{font-size:15px;color:var(--ink2);margin:0 0 34px}
+.ss h2{font-size:clamp(26px,4vw,32px);line-height:1.18;letter-spacing:-.028em;font-weight:700;margin:76px 0 16px;color:var(--ink);border:0}
+.ss h3{font-size:19px;line-height:1.35;letter-spacing:-.012em;font-weight:650;margin:32px 0 6px;color:var(--ink)}
+.ss .wide{width:min(1040px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%)}
+.ss figure{margin:38px 0 42px}
+.ss .ft{font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.012em;margin:0 0 4px;color:var(--ink)}
+.ss .fs,.ss figcaption{font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
+.ss figcaption{margin:12px 0 0}
+.ss svg{display:block;width:100%;height:auto;overflow:visible}
+.ss svg text{font-family:var(--sans);fill:var(--ink2);font-size:13px}
+.ss svg.nar text{font-size:16px}
+.ss svg text.v{fill:var(--ink);font-weight:650}
+.ss .two{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.ss .ph{font-size:16px;font-weight:650;display:flex;align-items:center;gap:8px;margin:0}
+.ss i.k{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.ss .big{font-size:17px;line-height:1.4;margin:4px 0 10px;color:var(--ink2)}
+.ss .big b{font-size:34px;letter-spacing:-.03em;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin-right:3px}
+.ss .ctl{display:flex;align-items:center;gap:14px;margin:0 0 22px;font-size:16px}
+.ss .ctl output{min-width:88px;font-variant-numeric:tabular-nums;font-weight:650}
+.ss input[type=range]{flex:1;min-width:0;accent-color:var(--ink);height:28px}
+.ss button{font:600 15px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfd4da;border-radius:8px;padding:10px 14px;cursor:pointer}
+.ss button:hover{border-color:var(--ink)}
+.ss button:focus-visible,.ss input:focus-visible,.ss svg [tabindex]:focus-visible{outline:2px solid var(--sit);outline-offset:2px}
+.ss button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ss .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ss .leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--ink2);margin:0 0 12px}
+.ss .leg span{display:inline-flex;align-items:center;gap:7px}
+.ss .path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.ss .path li{position:relative;padding:26px 18px 0 0;font-size:15px;line-height:1.48;color:var(--ink2);margin:0}
+.ss .path li b{display:block;font-size:16.5px;line-height:1.3;color:var(--ink);font-weight:650;margin-bottom:5px}
+.ss .path li::before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--sit);z-index:1}
+.ss .path li::after{content:"";position:absolute;left:12px;right:0;top:9px;height:2px;background:var(--sit)}
+.ss .path li:last-child::before{background:var(--sit)}
+.ss .path li:last-child::after{display:none}
+.ss blockquote{margin:26px 0 28px;padding:0;border:0;font-size:21px;line-height:1.5;letter-spacing:-.012em;color:var(--ink)}
+.ss .sh{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0 0 18px}
+.ss .sh .big{margin:2px 0 0;font-size:15px}
+.ss .tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font:500 14px/1.4 var(--sans);max-width:250px;opacity:0;transition:opacity .1s}
+.ss .hit{cursor:pointer}
+.ss .dt{transition:opacity .18s}
+.ss .foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+@media(max-width:760px){.ss{font-size:17px}.ss .two{grid-template-columns:1fr;gap:34px}
+ .ss .path{grid-template-columns:1fr}.ss .path li{padding:0 0 22px 30px}.ss .path li::after{left:5px;right:auto;top:14px;bottom:-6px;width:2px;height:auto}
+ .ss .sh{gap:10px}.ss .sh .ph{font-size:14px}.ss .sh .big{font-size:13.5px}.ss .sh .big b{display:block;font-size:27px}}
+@media(prefers-reduced-motion:reduce){.ss .dt{transition:none}}
 </style>
-
 <article class="ss">
+<h1>64 agents,<br>10 ideas</h1>
+<p class="dek">Run more AI agents on an open question and they mostly repeat each other. Hand each one a different random page to start from, and they spread out.</p>
+<p class="by">Tony Chen · December 2026</p>
 
-  <header class="hero">
-    <div class="eyebrow">Research Note · Multi-Agent Test-Time Compute</div>
-    <h1>Don’t Let Your Agents<br>Start From the Same Place</h1>
-    <p class="dek">
-      Running ten independent AI agents on the same archive usually gives you ten copies of the same answer.
-      Giving each agent a single random document to start from breaks mode collapse—and turns parallel compute into genuine discovery.
-    </p>
-    <div class="byline">660+ sandboxed agent runs · 3 open-universe domains · GPT-6.1-Sol &amp; Claude Opus 5.5 · zero internet leaks</div>
+<p>We gave an AI agent 298 clinical trials that had not posted results yet, and a library of 16,787 medical documents. It had twenty minutes to pick the one to three trials whose outcome it could call with the most confidence.</p>
+<p>Then we ran 64 copies. Between them they named just 10 trials, and got 9 right. In fact, 59 of the 64 picked the same semaglutide weight-loss study.</p>
+<p>We ran 64 more with one change. Before starting, each agent was handed one random document from the library, different for every agent. This group named 26 trials and got 25 right.</p>
 
-    <!-- HERO CONCEPTUAL SVG -->
-    <svg class="fig-svg" viewbox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Free Search vs Situated Swarm conceptual diagram">
-      <defs>
-        <marker id="arr-b" viewbox="0 0 10 10" refx="8" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
-          <path d="M0,1 L9,5 L0,9 z" fill="#f08a24"></path>
-        </marker>
-        <marker id="arr-a" viewbox="0 0 10 10" refx="8" refy="5" markerwidth="6" markerheight="6" orient="auto-start-reverse">
-          <path d="M0,1 L9,5 L0,9 z" fill="#2f6fed"></path>
-        </marker>
-      </defs>
-      <rect x="16" y="16" width="452" height="288" rx="14" fill="#fbfbfc" stroke="#e6e8eb"></rect>
-      <text x="36" y="46" font-family="Inter,sans-serif" font-size="14" font-weight="750" fill="#14171c">Free Search (Arm 2)</text>
-      <text x="36" y="65" font-family="Inter,sans-serif" font-size="12.5" fill="#4a515b">Every agent scans the same corpus and converges on the loudest hotspots</text>
+<figure class="wide" id="f1">
+ <p class="ft">What each group of agents picked</p>
+ <p class="fs">Each column is a clinical trial. Each dot is one agent picking it. A hollow dot is a wrong call. Drag to add agents.</p>
+ <div class="ctl">
+<button id="play" type="button">Play</button><input id="k" type="range" min="1" max="64" value="64" aria-label="Number of agents"><output id="kout">64 agents</output>
+</div>
+ <div class="two">
+  <div>
+<p class="ph"><i class="k" style="background:var(--free)"></i>Free search</p>
+<p class="big" id="n0"></p>
+<svg id="t0" viewbox="0 0 440 318" role="img" aria-label="Free search: 64 agents pile onto 10 trials, 59 of them on one"></svg>
+</div>
+  <div>
+<p class="ph"><i class="k" style="background:var(--sit)"></i>Situated swarm</p>
+<p class="big" id="n1"></p>
+<svg id="t1" viewbox="0 0 440 318" role="img" aria-label="Situated swarm: 64 agents spread over 26 trials"></svg>
+</div>
+ </div>
+ <figcaption>GPT-6.1 Sol, 20 minutes per agent. Hover or tap a column to see the trial.</figcaption>
+</figure>
 
-      <g fill="#d5dae2">
-        <circle cx="72" cy="112" r="3.5"></circle><circle cx="110" cy="145" r="3.5"></circle><circle cx="88" cy="195" r="3.5"></circle>
-        <circle cx="145" cy="245" r="3.5"></circle><circle cx="210" cy="112" r="3.5"></circle><circle cx="255" cy="260" r="3.5"></circle>
-        <circle cx="330" cy="115" r="3.5"></circle><circle cx="395" cy="155" r="3.5"></circle><circle cx="425" cy="220" r="3.5"></circle>
-        <circle cx="365" cy="265" r="3.5"></circle><circle cx="165" cy="180" r="3.5"></circle><circle cx="285" cy="135" r="3.5"></circle>
-        <circle cx="120" cy="265" r="3.5"></circle><circle cx="410" cy="115" r="3.5"></circle><circle cx="295" cy="235" r="3.5"></circle>
-      </g>
+<p>We call this a situated swarm. This post covers why it works, where it paid off, and where it did nothing.</p>
 
-      <circle cx="240" cy="172" r="34" fill="rgba(240,138,36,0.14)" stroke="#f08a24" stroke-dasharray="4 3"></circle>
-      <circle cx="240" cy="172" r="9" fill="#f08a24"></circle>
-      <circle cx="348" cy="202" r="24" fill="rgba(240,138,36,0.12)" stroke="#f08a24" stroke-dasharray="4 3"></circle>
-      <circle cx="348" cy="202" r="7" fill="#f08a24"></circle>
+<h2>They found it. Nobody picked it.</h2>
+<p>Our first guess was that the free agents never came across the less obvious trials. That turned out to be wrong.</p>
+<p>Take aticaprant, a depression drug. Two earlier trials had already missed the same goal the new one was testing. Both were in the library. Of the 64 free agents, 59 mentioned the drug in their notes, and many wrote down those failures. None of them submitted it.</p>
+<p>Each agent’s choice made sense by itself. Semaglutide was a safer call. But an agent has no way to know that dozens of others are making the same choice, so the group spends its effort on one answer.</p>
+<p>Six agents in the situated swarm did submit aticaprant. Here is how one of them got there.</p>
 
-      <g fill="none" stroke="#f08a24" stroke-width="2" opacity="0.82" marker-end="url(#arr-b)">
-        <path d="M56,105 C120,105 160,140 226,164"></path>
-        <path d="M56,130 C130,132 165,152 225,169"></path>
-        <path d="M56,155 C130,158 175,166 224,172"></path>
-        <path d="M56,180 C135,180 175,176 225,175"></path>
-        <path d="M56,205 C135,205 178,188 228,179"></path>
-        <path d="M56,230 C150,235 200,205 235,184"></path>
-        <path d="M56,255 C175,260 270,235 335,208"></path>
-        <path d="M56,276 C195,280 285,250 338,212"></path>
-      </g>
-      <g fill="#14171c">
-        <circle cx="56" cy="105" r="4"></circle><circle cx="56" cy="130" r="4"></circle><circle cx="56" cy="155" r="4"></circle><circle cx="56" cy="180" r="4"></circle>
-        <circle cx="56" cy="205" r="4"></circle><circle cx="56" cy="230" r="4"></circle><circle cx="56" cy="255" r="4"></circle><circle cx="56" cy="276" r="4"></circle>
-      </g>
-      <text x="240" y="222" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#c7680c">6/8 agents crowded here</text>
-      <text x="348" y="241" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#c7680c">2/8</text>
+<figure class="wide">
+ <p class="ft">One agent’s route from its starting page to its answer</p>
+ <p class="fs">Agent 7 of 64, from its own notes.</p>
+ <ol class="path">
+  <li>
+<b>Random start</b>A study of how to start patients on injectable buprenorphine, an opioid addiction treatment.</li>
+  <li>
+<b>Withdrawal and sleep</b>Opioid withdrawal disrupts sleep, so it looks at suvorexant, a sleep drug.</li>
+  <li>
+<b>Depression add-ons</b>Drugs from the same family are being tested alongside antidepressants.</li>
+  <li>
+<b>Aticaprant</b>Two larger trials used the same depression score at the same day. Neither beat placebo.</li>
+  <li>
+<b>Verdict: failure</b>It gave the trial a 6% chance. The trial had been stopped for insufficient efficacy.</li>
+ </ol>
+</figure>
 
-      <rect x="492" y="16" width="452" height="288" rx="14" fill="#f8faff" stroke="#d2e0fc"></rect>
-      <text x="512" y="46" font-family="Inter,sans-serif" font-size="14" font-weight="750" fill="#14171c">Situated Swarm (Arm 3)</text>
-      <text x="512" y="65" font-family="Inter,sans-serif" font-size="12.5" fill="#4a515b">Each agent gets 1 random pre-cutoff doc, then explores 1–2 hops outward</text>
+<h2>One page is the whole change</h2>
+<p>Every agent keeps the full library and the same tools. The starting page is drawn at random, without looking at any outcomes. The instruction is short:</p>
+<blockquote>“Treat it as your scientific entry thread — investigate 1–2 hops outward from this concrete lead.”</blockquote>
+<p>Agents are free to leave their starting page behind, and many do. In the situated group, 36 of 64 still picked semaglutide.</p>
+<p>A random page does not make one agent smarter. A single situated agent averaged 2.6 correct trials here, against 2.8 for a single free one. The gain comes from the group.</p>
 
-      <g fill="#c9d7f5">
-        <circle cx="555" cy="112" r="3.5"></circle><circle cx="620" cy="130" r="3.5"></circle><circle cx="590" cy="250" r="3.5"></circle>
-        <circle cx="715" cy="160" r="3.5"></circle><circle cx="790" cy="215" r="3.5"></circle><circle cx="885" cy="120" r="3.5"></circle>
-        <circle cx="695" cy="250" r="3.5"></circle><circle cx="845" cy="185" r="3.5"></circle><circle cx="910" cy="255" r="3.5"></circle>
-      </g>
+<h2>More time did not fix it</h2>
+<p>Maybe the free agents were just rushed. So we gave them two, four and eight times as long, and compared that with spending the same total time on more agents.</p>
+<figure id="f2">
+ <p class="ft">Three ways to spend the same agent time</p>
+ <p class="fs">Different trials called correctly by the group.</p>
+ <svg id="c2" viewbox="0 0 700 390" role="img" aria-label="At 1,280 agent-minutes, a situated swarm finds 25 correct trials, 64 free agents find 9, and 8 free agents running 160 minutes find 5"></svg>
+ <figcaption>“Longer runs” is 8 free agents working 20, 40, 80 or 160 minutes each. The other lines are 8 to 64 agents at 20 minutes each. Points below 64 agents are averages over random subsets.</figcaption>
+</figure>
+<p>The longer runs stayed at five correct trials, and the overlap between agents’ picks rose from 0.44 at 20 minutes to 0.61 at 160. With only eight agents per setting, some of that rise could be chance. But extra time clearly did not spread them out.</p>
+<p>That did not hold everywhere. On prediction markets, longer runs helped free agents on one of the two dates we tried: a 35% loss at 20 minutes became a 30% gain at 160. Even so, the eight-times-longer runs covered 31 markets across those dates. The situated swarm covered 41 in the original 20 minutes.</p>
 
-      <g fill="none" stroke="#2f6fed" stroke-width="2" marker-end="url(#arr-a)">
-        <path d="M535,108 Q565,98 594,104"></path>
-        <path d="M540,185 Q572,165 604,174"></path>
-        <path d="M545,264 Q585,268 625,256"></path>
-        <path d="M675,115 Q705,98 738,108"></path>
-        <path d="M668,205 Q702,190 738,204"></path>
-        <path d="M775,265 Q808,248 842,260"></path>
-        <path d="M812,118 Q845,104 880,115"></path>
-        <path d="M820,175 Q858,162 895,180"></path>
-      </g>
-      <g fill="#fff" stroke="#2f6fed" stroke-width="2.2">
-        <circle cx="535" cy="108" r="5"></circle><circle cx="540" cy="185" r="5"></circle><circle cx="545" cy="264" r="5"></circle>
-        <circle cx="675" cy="115" r="5"></circle><circle cx="668" cy="205" r="5"></circle><circle cx="775" cy="265" r="5"></circle>
-        <circle cx="812" cy="118" r="5"></circle><circle cx="820" cy="175" r="5"></circle>
-      </g>
-      <g fill="#0f9d6b">
-        <circle cx="604" cy="105" r="6"></circle><circle cx="614" cy="176" r="6"></circle><circle cx="635" cy="254" r="6"></circle>
-        <circle cx="748" cy="110" r="6"></circle><circle cx="748" cy="207" r="6"></circle><circle cx="852" cy="262" r="6"></circle>
-        <circle cx="890" cy="117" r="6"></circle><circle cx="905" cy="184" r="6"></circle>
-      </g>
-      <text x="720" y="290" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#2f6fed">8 distinct neighborhoods → low correlation, independent discoveries</text>
-    </svg>
-  </header>
+<h2>Eight agents, one losing bet</h2>
+<p>Overlap matters most when the shared answer is wrong. We tested that on Polymarket, where people trade on real events. On eight dates from August to December 2026, eight agents each invested a pretend $10,000, using only news published before that date.</p>
+<p>On November 15, seven of the eight free agents bet that a Democrat’s margin in the Illinois Senate race would not land between 25 and 30 points. Early counts had it near 24. The bet lost, and the group ended the date down 35%.</p>
+<p>The situated agents were not immune. Five of the eight made the same bet. But they put less money on it and held more unrelated positions, and they finished up 17%.</p>
 
-  <section>
-    <h2>The hidden bottleneck in parallel AI agents</h2>
-    <p>
-      When you want an AI research agent to find buried signals in a large archive—thousands of news stories, earnings calls, or clinical records—the obvious way to spend more test-time compute is to run more agents in parallel, or let each agent think longer.
-    </p>
-    <p>
-      In open-ended discovery tasks, both run straight into a wall: <strong>mode collapse</strong>. Because every agent starts from the same blank prompt and shares the same internal ranking of what looks salient, eight independent runs do not search eight corners of the archive. They search the same headline stories, open the same files, and converge on the same handful of bets. Worse, when those headline bets turn out to be wrong, the whole swarm crashes together.
-    </p>
-    <p>
-      Our fix is deliberately simple—no learned router, no offline scorer, and no cross-agent chat. We call it a <mark class="a"><strong>Situated Swarm</strong></mark>. Every agent still gets full, fair access to the entire archive. The only change is that each parallel worker is handed a <strong>non-overlapping, randomly drawn starting lead</strong> from the pre-cutoff corpus (1 document in clinical trials, or 5 verbatim excerpts in news and earnings calls) and told to begin its investigation 1–2 hops outward from there.
-    </p>
+<figure class="wide" id="f3">
+ <p class="ft">Average return on each date</p>
+ <p class="fs">Sharpe is the average return divided by how much it swings from date to date. Click a date to leave it out and see what changes.</p>
+ <div class="seg">
+<button type="button" data-m="gpt" aria-pressed="true">GPT-6.1 Sol</button><button type="button" data-m="claude" aria-pressed="false">Claude Opus 5.5</button>
+</div>
+ <div class="sh" id="sh"></div>
+ <svg id="c3" role="img" aria-label="Returns by date for the three groups"></svg>
+ <figcaption id="cap3"></figcaption>
+</figure>
 
-    <div class="arms wide">
-      <div class="arm-card">
-        <div class="arm-label" style="color:var(--muted);">Arm 1 · No Corpus</div>
-        <div class="arm-name">Prior / Quant Baseline</div>
-        <p>Sees only the target universe (market prices, trial protocols, or structured financials). No news, transcripts, or literature.</p>
-      </div>
-      <div class="arm-card">
-        <div class="arm-label" style="color:var(--b);">Arm 2 · Free Search</div>
-        <div class="arm-name">Unanchored Swarm</div>
-        <p>Full read-only access to the complete pre-cutoff archive. Every worker chooses its own search queries from scratch.</p>
-      </div>
-      <div class="arm-card featured">
-        <div class="arm-label" style="color:var(--a);">Arm 3 · Situated Swarm</div>
-        <div class="arm-name">Random Starting Leads</div>
-        <p>Identical archive and tools as Arm 2, plus a disjoint, outcome-blind random snippet packet to anchor each worker’s starting neighborhood.</p>
-      </div>
-    </div>
+<p>Across all eight dates, the free agents earned more on average: 71% against 61%. The situated swarm was steadier. It made money on every date, and its Sharpe was 1.88 against 1.42.</p>
+<p>Much of that rests on November 15. Leave it out and free search has the better Sharpe, 3.07 to 2.30. What we can say is that the swarm avoided the one bad crash in our sample. Eight dates cannot tell us how often such crashes happen.</p>
+<p>With Claude Opus 5.5, on the five dates after its release, the swarm led on both return and Sharpe. (On those same dates, GPT’s free agents still earned more, 64% to 61%, with a lower Sharpe, 1.06 to 2.33.) The reason is less clear. Claude’s free agents already overlapped very little, and the random pages did not lower that further.</p>
+<p>There is also an awkward third group: agents with no news at all. They mostly bet “No”, and from mid-October that paid very well, because these markets split one election into many ranges and most ranges lose. With Claude, they beat both groups that read the news.</p>
 
-    <div class="kpis wide">
-      <div class="kpi">
-        <div class="kpi-tag">Polymarket · Dual Model</div>
-        <div class="kpi-num">+32% / +33%</div>
-        <p class="kpi-desc">Higher cross-cutoff <strong>Time-Series Sharpe</strong> over Free Search on both GPT-6.1-Sol (<code>1.88</code> vs <code>1.42</code>) and Claude Opus 5.5 (<code>2.56</code> vs <code>1.92</code>).</p>
-      </div>
-      <div class="kpi">
-        <div class="kpi-tag">EPS Inflection · WRDS</div>
-        <div class="kpi-num">70.7%</div>
-        <p class="kpi-desc"><strong>Weighted Inflection Accuracy</strong> across Q2 &amp; Q3 2026 (<code>78.0%</code> in Q3), beating both Free Search (<code>66.8%</code>) and quant-only (<code>51.9%</code>).</p>
-      </div>
-      <div class="kpi">
-        <div class="kpi-tag">Clinical · Scaling Law</div>
-        <div class="kpi-num">5.0× – 8×</div>
-        <p class="kpi-desc">More <strong>Unique Correct Discoveries</strong> at equal compute: <code>K=8</code> Situated beats <code>K=64</code> Free Search, and beats <code>8×</code> longer sequential runs by <code>5×</code>.</p>
-      </div>
-    </div>
+<h2>A weaker signal in earnings</h2>
+<p>We also asked agents which companies’ earnings surprises would be better or worse than their own recent norm. Guessing gets you about 50%. Each group had 16 agents per quarter, choosing from about 1,900 US stocks.</p>
+<figure id="f4">
+ <p class="ft">How often the call was right</p>
+ <p class="fs">Weighted by each agent’s confidence. Lines show one standard error either side.</p>
+ <div class="leg">
+<span><i class="k" style="background:var(--none)"></i>No transcripts</span><span><i class="k" style="background:var(--free)"></i>Free search</span><span><i class="k" style="background:var(--sit)"></i>Situated swarm</span>
+</div>
+ <svg id="c4" viewbox="0 0 700 330" role="img" aria-label="Accuracy by quarter for the three groups"></svg>
+</figure>
+<p>Free search was slightly ahead in the second quarter, when many of its agents crowded into oil companies during the Hormuz supply shock. The swarm was ahead in the third. Combined, it is 70.7% against 66.8%, which is within the noise. The breadth is clearer: the swarm opened about twice as many earnings calls in both quarters.</p>
 
-    <p>
-      To keep the evaluation honest, we lock <strong>one canonical primary metric per task</strong>, seal every agent in a bubblewrap sandbox behind a strict host-allowlist proxy (verified <code>0</code> leaks), and evaluate strictly out-of-sample after each model’s cutoff.
-    </p>
-  </section>
+<h2>Where it does nothing</h2>
+<h3>When there is one target</h3>
+<p>We tried it on speeding up GPU code, where every agent is chasing the same benchmark. On one task the final speedups were 14.97× and 14.89×. Being different does not help much when everyone needs the same answer.</p>
+<h3>When the menu is short</h3>
+<p>We cut the clinical set down to 153 trials whose outcomes looked uncertain. Both groups named the same number of trials: five. There were still a few obvious picks, and the random pages did not pull agents away from them.</p>
+<h3>When you merge the answers badly</h3>
+<p>In the main clinical test, a final agent that read all the work and wrote one ranked list did well. Given the swarm’s work, its top ten were all correct in eight out of eight tries. Given the free agents’ work, it averaged 96%.</p>
+<p>In an earlier stock test, the same idea undid the benefit. Ten separate situated portfolios held 20 stocks and gained 3.2% on average. Ten agents who read all of that work and wrote new portfolios held only 5 stocks between them, and lost 6.4%. For portfolios, just average them.</p>
 
-  <!-- SECTION 2: SCALING BEHAVIOR -->
-  <section>
-    <h2>Why this is a true multi-agent effect</h2>
-    <p>
-      If random starting points were merely a better prompt trick, a single situated agent (<code>K = 1</code>) would already beat a single free-search agent. In fact, <strong>the exact opposite happens at <code>K = 1</code></strong>.
-    </p>
-    <p>
-      A single situated agent starts slightly <em>behind</em> free search, because anchoring one agent to a random corner of the corpus occasionally lands it in a quieter neighborhood. The magic happens the moment you scale past one agent. At <code>K = 2</code>, Situated Swarm immediately crosses over; by <code>K = 8</code> and <code>K = 64</code>, the gap explodes.
-    </p>
+<h2>What to be careful about</h2>
+<p><b>The clinical trials were not all truly unseen.</b> Results are often posted long after a trial ends, and 87% of ours had finished collecting their main data by 2025. Some had already been in the news. At least two of the swarm’s 15 exclusive finds leaned on a published abstract that already reported the result. Every group had the same library, so we trust the comparison of breadth more than the raw accuracy.</p>
+<p><b>Claude showed no gain there.</b> On a later set of 119 trials, all three groups got 8 trials right. Even with no library Claude was 92% accurate, which suggests it remembered many of the results.</p>
+<p><b>The first Polymarket version failed.</b> The situated swarm lost 19%, largely by reading missing news as evidence that something would not happen. We then narrowed the markets and told every group not to make that mistake. The first four dates above were reused from that failed run, so only the last four are a fresh test of the new design.</p>
+<p><b>We have not tried the obvious alternatives.</b> Assigning each agent a topic, or showing it what others already picked, might work as well.</p>
 
-    <figure class="fig wide">
-      <div class="fig-title">Figure 1. Parallel Scaling Crossover: Single Agents Lag, Swarms Dominate</div>
-      <div class="fig-sub">Left: Polymarket cross-cutoff Time-Series Sharpe as swarm size grows from K=1 to K=8 (8 bi-weekly cutoffs, GPT-6.1-Sol). Right: Clinical unique correct discoveries from K=1 to K=64 (192 runs, GPT-6.1-Sol).</div>
-      <div class="legend">
-        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Free Search</span>
-        <span class="leg-item"><span class="swatch" style="background:#9aa3af;"></span>Arm 1: No Corpus</span>
-      </div>
-      <div class="duo-grid">
-        <svg class="fig-svg" viewbox="0 0 470 310" xmlns="http://www.w3.org/2000/svg">
-          <text x="20" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Polymarket TS Sharpe (T=8 cutoffs)</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="52" y1="250" x2="444" y2="250"></line>
-            <line x1="52" y1="200" x2="444" y2="200"></line>
-            <line x1="52" y1="150" x2="444" y2="150"></line>
-            <line x1="52" y1="100" x2="444" y2="100"></line>
-            <line x1="52" y1="50" x2="444" y2="50"></line>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-            <text x="44" y="254">0.8</text><text x="44" y="204">1.1</text>
-            <text x="44" y="154">1.4</text><text x="44" y="104">1.7</text><text x="44" y="54">2.0</text>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11.5" fill="#4a515b" text-anchor="middle">
-            <text x="80" y="272">K=1</text><text x="190" y="272">K=2</text>
-            <text x="300" y="272">K=4</text><text x="410" y="272">K=8</text>
-          </g>
-          <text x="245" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Parallel agents per cutoff (20 min each)</text>
+<h2>If you want to try it</h2>
+<p>Use it when a question has many good answers and you plan to run several agents. Draw a different random page for each one from the material they will search. Ask them to start there, and let them go anywhere. Keep the runs separate until the end.</p>
+<p>Before adding agents, count how many different answers you already have. If the tenth agent says what the first one said, the next ten probably will too.</p>
 
-          <polyline fill="none" stroke="#9aa3af" stroke-width="2.2" stroke-dasharray="5 4" points="80,185 190,180 300,175 410,175"></polyline>
-          <g fill="#9aa3af"><circle cx="80" cy="185" r="4"></circle><circle cx="190" cy="180" r="4"></circle><circle cx="300" cy="175" r="4"></circle><circle cx="410" cy="175" r="4"></circle></g>
-          <text x="418" y="179" font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98">1.25</text>
-
-          <polyline fill="none" stroke="#f08a24" stroke-width="2.8" points="80,202 190,177 300,157 410,147"></polyline>
-          <g fill="#f08a24"><circle cx="80" cy="202" r="4.5"></circle><circle cx="190" cy="177" r="4.5"></circle><circle cx="300" cy="157" r="4.5"></circle><circle cx="410" cy="147" r="4.5"></circle></g>
-          <text x="418" y="151" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#c7680c">1.42</text>
-
-          <polyline fill="none" stroke="#2f6fed" stroke-width="3.2" points="80,222 190,167 300,108 410,70"></polyline>
-          <g fill="#2f6fed"><circle cx="80" cy="222" r="5"></circle><circle cx="190" cy="167" r="5"></circle><circle cx="300" cy="108" r="5"></circle><circle cx="410" cy="70" r="5.5"></circle></g>
-          <text x="418" y="74" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">1.88</text>
-
-          <text x="80" y="240" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#2f6fed">0.97 (starts lower)</text>
-          <text x="305" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#2f6fed">worst cutoff: −44.6% → +6.3%</text>
-          <text x="305" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" fill="#c7680c">worst stays stuck at −34.9%</text>
-        </svg>
-
-        <svg class="fig-svg" viewbox="0 0 470 310" xmlns="http://www.w3.org/2000/svg">
-          <text x="20" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Clinical Unique Correct Discoveries (N=298)</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="48" y1="250" x2="444" y2="250"></line>
-            <line x1="48" y1="200" x2="444" y2="200"></line>
-            <line x1="48" y1="150" x2="444" y2="150"></line>
-            <line x1="48" y1="100" x2="444" y2="100"></line>
-            <line x1="48" y1="50" x2="444" y2="50"></line>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-            <text x="40" y="254">0</text><text x="40" y="204">7</text>
-            <text x="40" y="154">14</text><text x="40" y="104">21</text><text x="40" y="54">28</text>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#4a515b" text-anchor="middle">
-            <text x="66" y="272">1</text><text x="126" y="272">2</text><text x="186" y="272">4</text>
-            <text x="246" y="272">8</text><text x="306" y="272">16</text><text x="366" y="272">32</text><text x="426" y="272">64</text>
-          </g>
-          <text x="245" y="294" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Parallel agents K (log scale, 20 min each)</text>
-
-          <line x1="215" y1="186" x2="426" y2="186" stroke="#2f6fed" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"></line>
-          <text x="330" y="179" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#2f6fed">K=8 Situated (10.5) &gt; K=64 Free Search (9.0)</text>
-
-          <polyline fill="none" stroke="#9aa3af" stroke-width="2.2" stroke-dasharray="5 4" points="66,234 126,227 186,222 246,219 306,216 366,211 426,200"></polyline>
-          <g fill="#9aa3af"><circle cx="66" cy="234" r="3.5"></circle><circle cx="246" cy="219" r="3.5"></circle><circle cx="426" cy="200" r="4"></circle></g>
-          <text x="434" y="204" font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98">7</text>
-
-          <polyline fill="none" stroke="#f08a24" stroke-width="2.8" points="66,230 126,222 186,214 246,207 306,202 366,196 426,186"></polyline>
-          <g fill="#f08a24"><circle cx="66" cy="230" r="4"></circle><circle cx="126" cy="222" r="4"></circle><circle cx="186" cy="214" r="4"></circle><circle cx="246" cy="207" r="4"></circle><circle cx="306" cy="202" r="4"></circle><circle cx="366" cy="196" r="4"></circle><circle cx="426" cy="186" r="4.5"></circle></g>
-          <text x="434" y="190" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#c7680c">9</text>
-
-          <polyline fill="none" stroke="#2f6fed" stroke-width="3.2" points="66,231 126,219 186,199 246,175 306,139 366,102 426,71"></polyline>
-          <g fill="#2f6fed"><circle cx="66" cy="231" r="4.5"></circle><circle cx="126" cy="219" r="4.5"></circle><circle cx="186" cy="199" r="4.5"></circle><circle cx="246" cy="175" r="5"></circle><circle cx="306" cy="139" r="5"></circle><circle cx="366" cy="102" r="5"></circle><circle cx="426" cy="71" r="5.5"></circle></g>
-          <text x="434" y="75" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">25</text>
-        </svg>
-      </div>
-      <figcaption class="fig-cap">
-        On Polymarket, scaling Free Search from 1 to 8 agents never moves its worst cutoff off <code>−34.9%</code> because 7 of 8 agents pile into the same losing bracket. Situated Swarm turns a <code>−44.6%</code> single-agent worst case into <code>+6.3%</code> (all 8/8 cutoffs positive). On Clinical Trials, <code>K = 64</code> Situated Swarm uncovers <strong>25/26 (96.2%)</strong> unique verified verdicts—including <strong>15/15 (100%) exclusive discoveries</strong> missed by all 128 Arm 1 &amp; Arm 2 agents.
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- SECTION 3: POLYMARKET & CROSS-MODEL -->
-  <section>
-    <h2>Prediction markets: 8 cutoffs and two model families</h2>
-    <p>
-      Prediction markets are the cleanest possible testbed against knowledge-cutoff leakage: every market was actively trading between <code>20¢</code> and <code>80¢</code> at cutoff time and resolved weeks later. We paired each cutoff with a 1-month pre-cutoff Common Crawl News archive (<code>180k–270k</code> articles) and tested 8 independent bi-weekly cutoffs from August through December 2026 on <strong>GPT-6.1-Sol (high)</strong>.
-    </p>
-    <p>
-      To test cross-model generalization without any chance of memorization, we then ran <strong>Claude Opus 5.5 (medium)</strong>—released September 22, 2026—on the exact <strong>5 strictly post-release cutoffs</strong> (<code>Oct 1</code> through <code>Dec 1</code>), using the identical market databases and paired <code>random5</code> starting leads (<code>120</code> portfolios, <code>0</code> errors, <code>0</code> proxy leaks).
-    </p>
-
-    <figure class="fig wide">
-      <div class="fig-title">Figure 2. Polymarket + CC-NEWS: Crash Resilience and Cross-Model Generalization</div>
-      <div class="fig-sub">Left: Bi-weekly portfolio returns across all 8 cutoffs on GPT-6.1-Sol (192 portfolios). Right: Paired Time-Series Sharpe on the 5 strictly post-release cutoffs (Oct 1 – Dec 1) across both GPT-6.1-Sol and Claude Opus 5.5.</div>
-      <div class="legend">
-        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm (random5)</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Free Search (full_news)</span>
-      </div>
-      <div class="duo-grid">
-        <svg class="fig-svg" viewbox="0 0 490 310" xmlns="http://www.w3.org/2000/svg">
-          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">GPT-6.1-Sol: 8 Bi-Weekly Cutoffs (Arm 3 = 8/8 Positive)</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="46" y1="265" x2="474" y2="265"></line>
-            <line x1="46" y1="150" x2="474" y2="150"></line>
-            <line x1="46" y1="92" x2="474" y2="92"></line>
-          </g>
-          <line x1="46" y1="207" x2="474" y2="207" stroke="#868e98" stroke-width="1.2"></line>
-          <g font-family="JetBrains Mono,monospace" font-size="10.5" fill="#868e98" text-anchor="end">
-            <text x="40" y="268">-50%</text><text x="40" y="211">0%</text>
-            <text x="40" y="154">+50%</text><text x="40" y="96">+100%</text>
-          </g>
-          <rect x="60" y="64" width="14" height="143" rx="3" fill="#f08a24"></rect><rect x="76" y="101" width="14" height="106" rx="3" fill="#2f6fed"></rect>
-          <rect x="112" y="124" width="14" height="83" rx="3" fill="#f08a24"></rect><rect x="128" y="104" width="14" height="103" rx="3" fill="#2f6fed"></rect>
-          <rect x="164" y="142" width="14" height="65" rx="3" fill="#f08a24"></rect><rect x="180" y="200" width="14" height="7" rx="2" fill="#2f6fed"></rect>
-          <rect x="216" y="148" width="14" height="59" rx="3" fill="#f08a24"></rect><rect x="232" y="123" width="14" height="84" rx="3" fill="#2f6fed"></rect>
-          <rect x="268" y="73" width="14" height="134" rx="3" fill="#f08a24"></rect><rect x="284" y="133" width="14" height="74" rx="3" fill="#2f6fed"></rect>
-          <rect x="320" y="100" width="14" height="107" rx="3" fill="#f08a24"></rect><rect x="336" y="133" width="14" height="74" rx="3" fill="#2f6fed"></rect>
-          <rect x="372" y="207" width="14" height="40" rx="3" fill="#d64545"></rect><rect x="388" y="187" width="14" height="20" rx="3" fill="#2f6fed"></rect>
-          <rect x="424" y="102" width="14" height="105" rx="3" fill="#f08a24"></rect><rect x="440" y="108" width="14" height="99" rx="3" fill="#2f6fed"></rect>
-
-          <text x="379" y="260" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#d64545">−34.9%</text>
-          <text x="395" y="181" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#2f6fed">+16.9%</text>
-
-          <g font-family="JetBrains Mono,monospace" font-size="10" fill="#4a515b" text-anchor="middle">
-            <text x="75" y="286">08-15</text><text x="127" y="286">09-01</text><text x="179" y="286">09-15</text>
-            <text x="231" y="286">10-01</text><text x="283" y="286">10-15</text><text x="335" y="286">11-01</text>
-            <text x="387" y="286" font-weight="700" fill="#14171c">11-15</text><text x="439" y="286">12-01</text>
-          </g>
-        </svg>
-
-        <svg class="fig-svg" viewbox="0 0 450 310" xmlns="http://www.w3.org/2000/svg">
-          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Same 5 Post-Release Cutoffs: Both Models Win</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="48" y1="250" x2="428" y2="250"></line>
-            <line x1="48" y1="185" x2="428" y2="185"></line>
-            <line x1="48" y1="120" x2="428" y2="120"></line>
-            <line x1="48" y1="55" x2="428" y2="55"></line>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-            <text x="40" y="254">0.0</text><text x="40" y="189">1.0</text>
-            <text x="40" y="124">2.0</text><text x="40" y="59">3.0</text>
-          </g>
-
-          <rect x="86" y="181" width="52" height="69" rx="6" fill="#f08a24"></rect>
-          <rect x="146" y="99" width="52" height="151" rx="6" fill="#2f6fed"></rect>
-          <text x="112" y="173" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#c7680c">1.06</text>
-          <text x="172" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">2.33</text>
-          <text x="142" y="272" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#14171c">GPT-6.1-Sol (high)</text>
-          <text x="142" y="289" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#0f9d6b">+120% TS Sharpe</text>
-
-          <rect x="266" y="125" width="52" height="125" rx="6" fill="#f08a24"></rect>
-          <rect x="326" y="84" width="52" height="166" rx="6" fill="#2f6fed"></rect>
-          <text x="292" y="117" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700" fill="#c7680c">1.92</text>
-          <text x="352" y="75" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">2.56</text>
-          <text x="322" y="272" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" font-weight="700" fill="#14171c">Claude Opus 5.5 (med)</text>
-          <text x="322" y="289" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#0f9d6b">+33% Sharpe · +11.1 pp Ret</text>
-        </svg>
-      </div>
-      <figcaption class="fig-cap">
-        Across all 8 cutoffs on GPT-6.1-Sol, Situated Swarm lifts <strong>Time-Series Sharpe from <code>1.42</code> to <code>1.88</code> (+32%)</strong>, slashes <code>CVaR5</code> tail loss by <strong>64%</strong> (<code>−5.4%</code> vs <code>−14.9%</code>), discovers <strong>29% more</strong> unique profitable markets (<code>112</code> vs <code>87</code>), and wins every per-market liquidity cap from <code>$3.5k</code> to <code>$10k</code>. On Claude Opus 5.5, Situated Swarm wins outright on <em>both</em> raw return (<code>+63.4%</code> vs <code>+52.3%</code>) and pure information-driven <code>YES</code> trades (<code>+51.1%</code> vs <code>+35.1%</code> ROI, <code>+16.0 pp</code>).
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- SECTION 4: NON-TRADING FUNDAMENTALS (EPS) -->
-  <section>
-    <h2>Beyond trading: corporate earnings inflections</h2>
-    <p>
-      Does Situated Swarm still work when there is no market pricing game and no trading policy—just pure fundamental forecasting? We built a clean corporate finance benchmark over <code>~1,950</code> liquid US stocks from WRDS I/B/E/S across <strong>Q2 and Q3 2026</strong> (<code>96</code> analyst runs total).
-    </p>
-    <p>
-      Instead of raw beat/miss (which has a ~65% structural beat bias in US equities), we grade each analyst’s conviction-weighted calls on <strong>EPS Surprise Inflection</strong>: whether the company’s surprise accelerates or decelerates relative to its own trailing 4-quarter median (exact <code>50/50</code> zero-bias baseline). Our single primary metric is <strong>Weighted Inflection Accuracy (<code>wAcc</code>)</strong>.
-    </p>
-
-    <figure class="fig wide">
-      <div class="fig-title">Figure 3. Corporate Earnings Inflection (Q2 &amp; Q3 2026, WRDS I/B/E/S)</div>
-      <div class="fig-sub">Weighted Inflection Direction Accuracy across 1,903–1,964 US stocks (16 analysts/arm/quarter, GPT-6.1-Sol high). Dashed line marks the 50% zero-bias random baseline.</div>
-      <div class="legend">
-        <span class="leg-item"><span class="swatch" style="background:#9aa3af;"></span>Arm 1: Quant / Financials Only</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--b);"></span>Arm 2: Full Transcripts</span>
-        <span class="leg-item"><span class="swatch" style="background:var(--a);"></span>Arm 3: Situated Swarm (random5)</span>
-      </div>
-      <svg class="fig-svg" viewbox="0 0 920 275" xmlns="http://www.w3.org/2000/svg">
-        <g stroke="#eef0f3" stroke-width="1">
-          <line x1="56" y1="225" x2="885" y2="225"></line>
-          <line x1="56" y1="190" x2="885" y2="190"></line>
-          <line x1="56" y1="121" x2="885" y2="121"></line>
-          <line x1="56" y1="52" x2="885" y2="52"></line>
-        </g>
-        <line x1="56" y1="156" x2="885" y2="156" stroke="#868e98" stroke-width="1.3" stroke-dasharray="5 4"></line>
-        <text x="880" y="150" text-anchor="end" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#868e98">50% zero-bias baseline</text>
-
-        <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-          <text x="48" y="229">30%</text><text x="48" y="194">40%</text>
-          <text x="48" y="160">50%</text><text x="48" y="125">60%</text><text x="48" y="56">80%</text>
-        </g>
-
-        <rect x="96" y="186" width="54" height="39" rx="5" fill="#9aa3af"></rect>
-        <rect x="158" y="100" width="54" height="125" rx="5" fill="#f08a24"></rect>
-        <rect x="220" y="110" width="54" height="115" rx="5" fill="#2f6fed"></rect>
-        <text x="123" y="179" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">41.3%</text>
-        <text x="185" y="92" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#c7680c">66.2%</text>
-        <text x="247" y="102" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#2f6fed">63.4%</text>
-        <text x="185" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#14171c">Q2 2026 (Hormuz oil shock)</text>
-
-        <rect x="374" y="113" width="54" height="112" rx="5" fill="#9aa3af"></rect>
-        <rect x="436" y="96" width="54" height="129" rx="5" fill="#f08a24"></rect>
-        <rect x="498" y="59" width="54" height="166" rx="5" fill="#2f6fed"></rect>
-        <text x="401" y="106" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">62.5%</text>
-        <text x="463" y="88" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#c7680c">67.3%</text>
-        <text x="525" y="51" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="800" fill="#2f6fed">78.0%</text>
-        <text x="463" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#14171c">Q3 2026 (dispersed season)</text>
-
-        <rect x="652" y="149" width="56" height="76" rx="5" fill="#9aa3af"></rect>
-        <rect x="716" y="98" width="56" height="127" rx="5" fill="#f08a24"></rect>
-        <rect x="780" y="84" width="56" height="141" rx="5" fill="#2f6fed"></rect>
-        <text x="680" y="142" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#4a515b">51.9%</text>
-        <text x="744" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12.5" font-weight="700" fill="#c7680c">66.8%</text>
-        <text x="808" y="76" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13.5" font-weight="800" fill="#2f6fed">70.7%</text>
-        <text x="744" y="248" text-anchor="middle" font-family="Inter,sans-serif" font-size="13.5" font-weight="800" fill="#2f6fed">Q2 + Q3 Pooled</text>
-      </svg>
-      <figcaption class="fig-cap">
-        In Q2, Free Search piled into a single macro windfall (Hormuz oil tankers/refiners) for a high raw mean (<code>+2.23%</code>), only to fall to <code>+0.68%</code> and lose to Wall Street consensus (<code>MAE Skill −0.100%</code>) in Q3. Situated Swarm stayed rock-solid across both regimes (<code>+1.09%</code> Q2, <code>+1.12%</code> Q3), beating Wall Street consensus in <strong>both</strong> quarters (pooled <code>MAE Skill +0.168%</code>), reading <strong>2.13×</strong> more transcripts (<code>680</code> vs <code>320</code>), and winning Q3 on every single metric (<code>wAcc 78.0%</code>, <code>Swarm Boot Sharpe 2.15</code> vs <code>1.20</code>).
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- SECTION 5: REFUTING SEQUENTIAL COMPUTE -->
-  <section>
-    <h2>Can’t you just let Free Search think 8× longer?</h2>
-    <p>
-      The most natural objection to Situated Swarm is simple: <em>“Maybe Free Search only crowded into obvious answers because 20 minutes wasn’t enough. Give each unanchored agent 40, 80, or 160 minutes, and it will naturally branch out.”</em>
-    </p>
-    <p>
-      We tested this counter-hypothesis directly on both <strong>Clinical Trials</strong> (<code>24</code> runs, <code>0</code> errors) and <strong>Polymarket</strong> (<code>48</code> runs across the most crowded cutoff and the crash cutoff, <code>0</code> errors). The result is the opposite of what intuition suggests: <mark class="b"><strong>longer sequential thinking makes mode collapse worse.</strong></mark>
-    </p>
-
-    <figure class="fig wide">
-      <div class="fig-title">Figure 4. Parallel Situated Scaling ≠ Sequential Thinking Scaling</div>
-      <div class="fig-sub">Giving Free Search 2×, 4×, and 8× more wall-clock time (40m → 80m → 160m) fails to break mode collapse on either Clinical Trials or Polymarket.</div>
-      <div class="duo-grid">
-        <svg class="fig-svg" viewbox="0 0 470 315" xmlns="http://www.w3.org/2000/svg">
-          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Clinical Arm 2 Crowding Rises Monotonically</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="50" y1="245" x2="444" y2="245"></line>
-            <line x1="50" y1="191" x2="444" y2="191"></line>
-            <line x1="50" y1="136" x2="444" y2="136"></line>
-            <line x1="50" y1="82" x2="444" y2="82"></line>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-            <text x="42" y="249">0.0</text><text x="42" y="195">0.2</text>
-            <text x="42" y="140">0.4</text><text x="42" y="86">0.6</text>
-          </g>
-          <line x1="50" y1="190" x2="444" y2="190" stroke="#2f6fed" stroke-width="2" stroke-dasharray="6 4"></line>
-          <text x="247" y="182" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="#2f6fed">Arm 3 Situated (K=64×20m, same 1,280m): jacc 0.202 · 25 discoveries</text>
-
-          <polyline fill="none" stroke="#d64545" stroke-width="3.2" points="90,126 195,115 300,101 405,80"></polyline>
-          <g fill="#d64545">
-            <circle cx="90" cy="126" r="5"></circle><circle cx="195" cy="115" r="5"></circle>
-            <circle cx="300" cy="101" r="5"></circle><circle cx="405" cy="80" r="6"></circle>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700" fill="#b93232" text-anchor="middle">
-            <text x="90" y="114">0.437</text><text x="195" y="103">0.479</text>
-            <text x="300" y="89">0.530</text><text x="405" y="68">0.607</text>
-          </g>
-          <g font-family="Inter,sans-serif" font-size="10.5" fill="#4a515b" text-anchor="middle">
-            <text x="90" y="146">6.1 ok</text><text x="195" y="135">5/6 ok</text>
-            <text x="300" y="121">5/6 ok</text><text x="405" y="101" font-weight="700" fill="#b93232">5/6 ok (Acc 87.5%)</text>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#4a515b" text-anchor="middle">
-            <text x="90" y="268">20m (1×)</text><text x="195" y="268">40m (2×)</text>
-            <text x="300" y="268">80m (4×)</text><text x="405" y="268">160m (8×)</text>
-          </g>
-          <text x="247" y="295" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Arm 2 sequential duration (n=8 agents; higher Jaccard = worse crowding)</text>
-        </svg>
-
-        <svg class="fig-svg" viewbox="0 0 470 315" xmlns="http://www.w3.org/2000/svg">
-          <text x="18" y="26" font-family="Inter,sans-serif" font-size="13" font-weight="750" fill="#14171c">Polymarket: 1× Situated Beats 8× Sequential</text>
-          <g stroke="#eef0f3" stroke-width="1">
-            <line x1="48" y1="245" x2="446" y2="245"></line>
-            <line x1="48" y1="182" x2="446" y2="182"></line>
-            <line x1="48" y1="118" x2="446" y2="118"></line>
-            <line x1="48" y1="55" x2="446" y2="55"></line>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="11" fill="#868e98" text-anchor="end">
-            <text x="40" y="249">0</text><text x="40" y="186">15</text>
-            <text x="40" y="122">30</text><text x="40" y="59">45</text>
-          </g>
-          <rect x="66" y="165" width="50" height="80" rx="5" fill="#f3b270"></rect>
-          <rect x="140" y="148" width="50" height="97" rx="5" fill="#f09a45"></rect>
-          <rect x="214" y="144" width="50" height="101" rx="5" fill="#f08a24"></rect>
-          <rect x="288" y="114" width="50" height="131" rx="5" fill="#d9710e"></rect>
-          <rect x="372" y="72" width="56" height="173" rx="6" fill="#2f6fed"></rect>
-
-          <g font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" text-anchor="middle">
-            <text x="91" y="157" fill="#a85c10">19</text>
-            <text x="165" y="140" fill="#a85c10">23</text>
-            <text x="239" y="136" fill="#a85c10">24</text>
-            <text x="313" y="106" fill="#a85c10">31</text>
-            <text x="400" y="64" font-size="13.5" fill="#2f6fed">41</text>
-          </g>
-          <g font-family="Inter,sans-serif" font-size="10" fill="#868e98" text-anchor="middle">
-            <text x="91" y="210" fill="#fff" font-weight="600">.33</text>
-            <text x="165" y="200" fill="#fff" font-weight="600">.37</text>
-            <text x="239" y="198" fill="#fff" font-weight="600">.37</text>
-            <text x="313" y="182" fill="#fff" font-weight="600">.32</text>
-            <text x="400" y="160" fill="#fff" font-weight="700">jacc .16</text>
-          </g>
-          <g font-family="JetBrains Mono,monospace" font-size="10.5" fill="#4a515b" text-anchor="middle">
-            <text x="91" y="268">A2 20m</text><text x="165" y="268">A2 40m</text>
-            <text x="239" y="268">A2 80m</text><text x="313" y="268">A2 160m</text>
-            <text x="400" y="268" font-weight="700" fill="#2f6fed">A3 20m</text>
-          </g>
-          <text x="247" y="295" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="#868e98">Distinct markets across 08-15 + 11-15 (white label = mean pick Jaccard)</text>
-        </svg>
-      </div>
-      <figcaption class="fig-cap">
-        Why does thinking longer make crowding worse? Because every unanchored agent uses the extra time to exhaustively find the exact same global consensus hotspots. At <code>160 min</code> on Clinical Trials, Arm 2’s pairwise overlap climbs from <code>0.437</code> to <code>0.607</code>, discoveries stay frozen at <code>5/6</code>, and accuracy drops from <code>95.8%</code> to <code>87.5%</code> as 3/8 agents over-search into the same false positive. On Polymarket’s crowded <code>08-15</code> cutoff, even <code>8×</code> compute (<code>160m</code>, ~800 commands/agent) leaves Arm 2 at <code>jacc = 0.531</code>—still <strong>2.8× more crowded</strong> than <code>1× (20m)</code> Situated Swarm.
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- SECTION 6: AGGREGATORS & BOUNDARY CONDITIONS -->
-  <section>
-    <h2>Do you need a Stage-2 LLM Aggregator? And where does Situated Swarm stop working?</h2>
-    <p>
-      Once a swarm finishes exploring, you have two ways to combine its work: <strong>mechanical pooling</strong> (equal-weight portfolio averaging or vote consensus) or a <strong>Stage-2 LLM Aggregator</strong> that reads all worker traces, memos, and the full corpus to produce one unified final output.
-    </p>
-    <p>
-      We tested 8×-repeated Stage-2 LLM Aggregators across three completely different task families—and the pattern is surprisingly sharp:
-    </p>
-
-    <div class="boundary-grid wide">
-      <div class="b-card">
-        <h4>1. Open Scientific Discovery (Clinical) → Aggregator Amplifies Diversity</h4>
-        <p>When workers uncover genuinely distinct leads, a trace-auditing Chief Reviewer separates deep empirical finds from superficial consensus. On <code>N = 298</code> trials, Arm 3’s 8× Aggregator hits <strong><code>100.0% ± 0.0%</code></strong> on <code>Acc@10</code> (vs <code>96.3%</code> Arm 2, <code>88.8%</code> Arm 1).</p>
-        <p>On the harder <code>N = 153</code> Equipoise cohort (filtered to contested priors), Arm 3’s Aggregator beats Arm 2 by <strong><code>+5.6 pp</code> (<code>+1.3 SD</code>)</strong> on <code>Acc@20</code> (<code>81.2%</code> vs <code>75.6%</code>) and <code>+13.8 pp</code> on <code>Failure-P@10</code> (<code>83.8%</code> vs <code>70.0%</code>).</p>
-      </div>
-      <div class="b-card">
-        <h4>2. Single-Target Optimization (GPU Kernels) → No Meaningful Gain</h4>
-        <p>When every agent shares one explicit optimization target and a single deterministic benchmark (Triton/CUDA kernels for <code>Gated DeltaNet</code> and <code>TriMul</code>), Free Search already explores the right primitives.</p>
-        <p>Across 8× 30-minute Aggregators on both one-stage and two-stage workers, Arm 3 and Arm 2 finish statistically tied within <code>&lt; 0.6 SD</code>: <code>TriMul</code> <code>14.97×</code> vs <code>14.89×</code>; <code>DeltaNet</code> <code>80.74×</code> vs <code>79.62×</code> (and <code>68.7×</code> vs <code>70.6×</code> on H200 <code>random5</code>).</p>
-      </div>
-      <div class="b-card">
-        <h4>3. Risk-Bearing Portfolios (Stocks &amp; Markets) → Pool Directly, Don’t Re-Collapse</h4>
-        <p>In financial portfolios, passing 10 diverse Situated Swarm workers into a single LLM Synthesizer backfired badly (<code>random1_synth</code> averaged <code>−6.4%</code>, Sharpe <code>−3.24</code>): the synthesizer collapsed 10 independent books back into 3–4 correlated consensus bets.</p>
-        <p>Simply <strong>pooling the swarm’s positions directly</strong> preserves the low correlation that drives Polymarket’s <code>+32% / +33%</code> Sharpe jump and EPS’s <code>2.70</code> pooled Sharpe.</p>
-      </div>
-      <div class="b-card">
-        <h4>4. Honest Caveats We Caught in Auditing</h4>
-        <p><strong>CT.gov reporting lag:</strong> Filtering clinical trials by <code>ResultsFirstPostDate</code> lets in trials whose <code>primary_completion</code> was in 2023–2025 (already press-released). On Claude Opus 5.5 (<code>N=119</code>), strong parametric recall pushed <code>Arm 1</code> to <code>91.7%</code>, causing 15/16 Arm 3 agents to abandon their starting point for memorized blockbusters. Strictly prospective markets (Polymarket, Q3 EPS) have zero such shortcut.</p>
-        <p><strong>Q4 Polymarket NO-strip bias:</strong> On Q4 multi-bracket election markets, <code>Arm 1 (no_news)</code> earns high paper returns by buying 86–99% <code>NO</code> without reading any news. Comparing the two news-reading arms (and pure <code>YES</code> trades, where Arm 3 leads by <code>+16 pp</code>) isolates true information discovery.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 7: TAKEAWAY -->
-  <section>
-    <h2>The takeaway</h2>
-    <p>
-      Test-time compute for open-ended agents is not just about thinking <em>harder</em> or running <em>more copies</em>. Without exogenous diversity, both axes collapse onto the same small slice of the world: parallel agents correlate, and longer sequential sessions converge even more tightly.
-    </p>
-    <p>
-      Handing each parallel agent a single random, outcome-blind starting point inside the same shared archive costs nothing, requires zero orchestration, and turns correlated copies into an independent discovery swarm—delivering <mark class="g"><strong>+32% to +33% higher Sharpe</strong></mark> across two frontier model families on live post-release prediction markets, <strong>70.7%</strong> fundamental earnings inflection accuracy, and <strong>5×–8×</strong> compute efficiency in scientific discovery.
-    </p>
-
-    <footer class="foot">
-      All experiments ran inside bubblewrap sandboxes with allowlist-only network proxies (verified 0 external leaks) and strict pre-cutoff data snapshots. Code and run manifests live in the <code>jev-graph</code> repository under <code>experiments/polymarket_news/</code>, <code>experiments/eps_surprise_61/</code>, <code>experiments/clinical_situated_61/</code>, and <code>experiments/kernel_situated_swarm/</code>.
-    </footer>
-  </section>
-
+<p class="foot">All agents worked offline from fixed document sets. The main runs used GPT-6.1 Sol, with repeat tests on Claude Opus 5.5. Returns are simulated and do not include trading costs. Overlap is the average share of picks two agents have in common, from 0 to 1.</p>
+<div class="tip" id="tip"></div>
 </article>
+<script>
+(function(){
+var D={"free":[{"n":"Semaglutide, weight loss","ok":1,"a":[1,2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64]},{"n":"Lerodalcibep, inherited high cholesterol","ok":1,"a":[1,2,3,4,5,6,7,8,9,10,11,13,14,16,18,21,22,24,25,26,27,28,32,34,35,36,37,39,40,41,42,43,45,46,47,48,50,51,52,53,54,55,56,59,61,62]},{"n":"Pudexacianinium, seeing the ureter in surgery","ok":1,"a":[1,2,7,8,9,11,12,14,15,21,23,24,28,31,39,40,43,44,45,49,57,58,59]},{"n":"Gadoquatrane, brain MRI","ok":1,"a":[3,4,5,6,13,16,17,19,20,26,31,32,34,37,47,49,50,53,56,58,63]},{"n":"Orforglipron, type 2 diabetes","ok":1,"a":[15,17,29,30,33,36,38,42,46,52,54,55,57,62,64]},{"n":"Teneligliptin, type 2 diabetes","ok":1,"a":[8,10,18,19,20,25,27,29,33,51,60,64]},{"n":"Pelacarsen, Lp(a) and heart disease","ok":0,"a":[5,12,21,23,30,38,41,44,48,61,63]},{"n":"Inhaled treprostinil, lung fibrosis","ok":1,"a":[22]},{"n":"Rusfertide, polycythemia vera","ok":1,"a":[60]},{"n":"Baxdrostat, high blood pressure","ok":1,"a":[37]}],"sit":[{"n":"Semaglutide, weight loss","ok":1,"a":[1,5,7,8,11,12,13,15,17,18,21,23,24,25,27,28,30,31,34,35,36,38,46,48,49,50,51,52,53,54,55,56,57,58,60,63]},{"n":"Lerodalcibep, inherited high cholesterol","ok":1,"a":[1,4,5,8,9,16,17,18,21,22,23,24,25,27,28,29,31,32,33,36,37,38,39,40,41,42,45,46,48,49,50,53,59,60,62,64]},{"n":"Orforglipron, type 2 diabetes","ok":1,"a":[4,9,10,12,15,16,23,25,27,30,34,35,37,53,54,55,56,57]},{"n":"Pelacarsen, Lp(a) and heart disease","ok":0,"a":[11,13,15,29,30,37,38,43,46,50,52,54,58,62,64]},{"n":"Ruxolitinib cream, eczema","ok":1,"a":[2,10,12,35,44,47,51,62]},{"n":"Enfortumab vedotin, bladder cancer","ok":1,"a":[3,18,26,32,33,44,61]},{"n":"Teneligliptin, type 2 diabetes","ok":1,"a":[11,19,24,31,34,36,63]},{"n":"Rusfertide, polycythemia vera","ok":1,"a":[3,4,8,41,55,59]},{"n":"Aticaprant, depression","ok":1,"a":[7,19,20,21,28,59]},{"n":"Inhaled treprostinil, lung fibrosis","ok":1,"a":[6,19,26,32,51]},{"n":"Gadoquatrane, brain MRI","ok":1,"a":[1,2,43,47,64]},{"n":"Orforglipron, obesity (Japan)","ok":1,"a":[10,20,29,40,52]},{"n":"Lorecivivint, knee arthritis","ok":1,"a":[5,9,41]},{"n":"AD109, sleep apnea","ok":1,"a":[20,26,63]},{"n":"Gadoquatrane, body MRI","ok":1,"a":[2,43,47]},{"n":"Baxdrostat, high blood pressure","ok":1,"a":[22,39,42]},{"n":"Talazoparib, prostate cancer","ok":1,"a":[3,61]},{"n":"Anifrolumab, lupus","ok":1,"a":[14,45]},{"n":"Rilzabrutinib, eczema","ok":1,"a":[39,42]},{"n":"Veligrotug, thyroid eye disease","ok":1,"a":[14,22]},{"n":"Pudexacianinium, seeing the ureter in surgery","ok":1,"a":[17,48]},{"n":"Trastuzumab deruxtecan, breast cancer","ok":1,"a":[45]},{"n":"Obexelimab, IgG4-related disease","ok":1,"a":[6]},{"n":"Veligrotug, chronic thyroid eye disease","ok":1,"a":[14]},{"n":"Infigratinib, achondroplasia","ok":1,"a":[56]},{"n":"Vosoritide, hypochondroplasia","ok":1,"a":[33]}],"compute":{"sit":[10.64,15.41,20.72,25],"more":[6.05,6.73,7.48,9],"longer":[6.05,5,5,5]},"pm":{"gpt":{"dates":["Aug 15","Sep 1","Sep 15","Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[-0.0642,0.1808,0.485,-0.0063,0.5482,0.6782,0.6871,0.7456],"free":[1.2436,0.7243,0.5612,0.5146,1.1666,0.9322,-0.349,0.9095],"sit":[0.9168,0.8969,0.0633,0.7281,0.6435,0.638,0.1694,0.8622]},"claude":{"dates":["Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[0.3042,0.7569,0.6184,0.7876,0.9687],"free":[0.2796,0.6538,0.5098,0.2608,0.9115],"sit":[0.2482,0.7457,0.6989,0.5708,0.9081]}},"eps":{"none":[[0.4129,0.0271],[0.6246,0.0151],[0.5188,0.0244]],"free":[[0.6618,0.048],[0.6734,0.0793],[0.6676,0.0456]],"sit":[[0.6342,0.0663],[0.7801,0.0547],[0.7072,0.0443]]}};
+var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',C={free:'#f08a24',sit:'#2f6fed',none:'#8b939e'};
+function el(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+var tip=$('tip');
+function bind(e,html){function mv(x,y){tip.innerHTML=typeof html==='function'?html():html;tip.style.opacity=1;var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+18:y-h-14)+'px'}
+ e.addEventListener('pointermove',function(v){mv(v.clientX,v.clientY)});e.addEventListener('pointerdown',function(v){mv(v.clientX,v.clientY)});
+ e.addEventListener('pointerleave',function(){tip.style.opacity=0});
+ e.addEventListener('focus',function(){var r=e.getBoundingClientRect();mv(r.left+r.width/2,r.top)});e.addEventListener('blur',function(){tip.style.opacity=0})}
+addEventListener('scroll',function(){tip.style.opacity=0},{passive:true});
+/* 1: towers */
+var dots=[[],[]];
+[D.free,D.sit].forEach(function(cols,g){
+ var s=$('t'+g),col=g?C.sit:C.free,W=440/26,base=296,pit=4.7;
+ el(s,'line',{x1:0,x2:440,y1:base+3,y2:base+3,stroke:'#cfd4da'});
+ cols.forEach(function(c,i){var x=W*(i+.5);
+  c.a.forEach(function(w,j){var e=el(s,'circle',{cx:x,cy:base-2-j*pit,r:c.ok?2.15:1.65,fill:c.ok?col:'#fff',stroke:col,'stroke-width':c.ok?0:1.1,'class':'dt'});dots[g].push([w,e])});
+  var h=el(s,'rect',{x:x-W/2,y:0,width:W,height:base+4,fill:'transparent','class':'hit'});
+  bind(h,function(){var k=+$('k').value,n=c.a.filter(function(w){return w<=k}).length;return '<b>'+c.n+'</b><br>'+n+' of '+k+' agents<br>'+(c.ok?'Called correctly':'Called wrong')})});
+ var t=cols[0];el(s,'text',{x:W+4,y:g?122:18,'class':'v'},t.n.split(',')[0]+': '+t.a.length+' of 64');
+ if(g){var ai=cols.findIndex(function(c){return /^Aticaprant/.test(c.n)}),ax=W*(ai+.5);el(s,'line',{x1:ax,x2:ax,y1:base-34,y2:base-66,stroke:'#8b939e'});el(s,'text',{x:ax,y:base-72,'text-anchor':'middle'},'aticaprant')}
+ el(s,'text',{x:0,y:315},g?'26 trials':'10 trials')});
+function setK(){var k=+$('k').value;$('kout').textContent=k+(k>1?' agents':' agent');
+ [D.free,D.sit].forEach(function(cols,g){dots[g].forEach(function(d){d[1].style.opacity=d[0]<=k?1:0});
+  var n=0,ok=0;cols.forEach(function(c){if(c.a.some(function(w){return w<=k})){n++;ok+=c.ok}});
+  $('n'+g).innerHTML='<b>'+n+'</b> trial'+(n>1?'s':'')+' named, '+ok+' called correctly'})}
+var timer;function stop(){clearInterval(timer);timer=0;$('play').textContent='Play'}
+$('k').addEventListener('input',function(){stop();setK()});
+$('play').addEventListener('click',function(){if(timer)return stop();var k=$('k');if(+k.value>=64)k.value=1;setK();$('play').textContent='Pause';timer=setInterval(function(){k.value=+k.value+1;setK();if(+k.value>=64)stop()},110)});
+setK();
+/* 2: compute */
+(function(){var nar=innerWidth<700,s=$('c2'),X=nar?[46,132,218,304]:[60,226,392,558],R=nar?320:574,y=function(v){return 330-v*11.6},T=['160','320','640','1,280'];if(nar){s.setAttribute('viewBox','0 0 460 390');s.classList.add('nar')}
+ [0,5,10,15,20,25].forEach(function(v){el(s,'line',{x1:nar?32:40,x2:X[3]+14,y1:y(v),y2:y(v),stroke:v?'#eceef1':'#cfd4da'});el(s,'text',{x:28,y:y(v)+4,'text-anchor':'end'},v)});
+ X.forEach(function(x,i){el(s,'text',{x:x,y:353,'text-anchor':'middle'},T[i])});el(s,'text',{x:(X[0]+X[3])/2,y:381,'text-anchor':'middle'},'Total agent-minutes');
+ [['sit','Situated swarm',C.sit,''],['more','More free agents',C.free,''],['longer','Longer runs',C.free,'6 5']].forEach(function(r){var v=D.compute[r[0]];
+  el(s,'polyline',{points:X.map(function(x,i){return x+','+y(v[i])}).join(' '),fill:'none',stroke:r[2],'stroke-width':2.5,'stroke-dasharray':r[3]});
+  X.forEach(function(x,i){el(s,'circle',{cx:x,cy:y(v[i]),r:5,fill:r[3]?'#fff':r[2],stroke:r[3]?r[2]:'#fff','stroke-width':2});
+   bind(el(s,'circle',{cx:x,cy:y(v[i]),r:15,fill:'transparent',tabindex:0,'class':'hit'}),'<b>'+r[1]+'</b><br>'+T[i]+' agent-minutes<br>'+(+v[i].toFixed(1))+' correct')});
+  el(s,'text',{x:R,y:y(v[3])+(r[0]==='longer'?8:r[0]==='more'?-4:0),'class':'v'},Math.round(v[3])+' correct');el(s,'text',{x:R,y:y(v[3])+(r[0]==='longer'?24:r[0]==='more'?13:17)},r[1])})})();
+/* 3: markets */
+var model='gpt',out={},G=[['none','No news'],['free','Free search'],['sit','Situated swarm']];
+function mean(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+function sharpe(a){var m=mean(a);return m/Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/(a.length-1))}
+var pc=function(v){return (v<0?'−':'+')+Math.abs(Math.round(v*100))+'%'};
+function draw3(){var d=D.pm[model],s=$('c3'),nar=innerWidth<700,W=nar?380:1000,H=nar?300:350,l=nar?50:52,n=d.dates.length,w=(W-l)/n,top=14,y0=top+(H-60)*(1.3/1.75),u=(H-60)/1.75,y=function(v){return y0-v*u};
+ s.setAttribute('viewBox','0 0 '+W+' '+H);s.innerHTML='';
+ var keep=d.dates.map(function(_,i){return i}).filter(function(i){return !out[i]});
+ $('sh').innerHTML=G.map(function(g){var v=keep.map(function(i){return d[g[0]][i]});return '<div><p class="ph"><i class="k" style="background:'+C[g[0]]+'"></i>'+g[1]+'</p><p class="big"><b>'+sharpe(v).toFixed(2)+'</b> Sharpe, '+pc(mean(v))+' average</p></div>'}).join('');
+ [-.4,0,.4,.8,1.2].forEach(function(v){el(s,'line',{x1:l,x2:W,y1:y(v),y2:y(v),stroke:v?'#eceef1':'#aab0b8'});el(s,'text',{x:l-7,y:y(v)+4,'text-anchor':'end'},v?pc(v):'0')});
+ d.dates.forEach(function(dt,i){var cx=l+w*(i+.5),b=Math.min(24,w*.23),off=out[i],g0=el(s,'g',{opacity:off?.18:1});
+  G.forEach(function(g,j){var v=d[g[0]][i],x=cx+(j-1)*(b+2)-b/2,h=Math.max(1,Math.abs(v)*u),r=Math.min(4,h,b/2),yy=y(v),q=v<0?-1:1;
+   el(g0,'path',{d:'M'+x+','+y0+'V'+(yy+q*r)+'Q'+x+','+yy+' '+(x+r)+','+yy+'H'+(x+b-r)+'Q'+(x+b)+','+yy+' '+(x+b)+','+(yy+q*r)+'V'+y0+'Z',fill:C[g[0]]})});
+  if(model==='gpt'&&i===6&&!nar&&!off){el(g0,'text',{x:cx,y:y(-.349)+17,'text-anchor':'middle','class':'v'},'−35%')}
+  var P=dt.split(' ');el(s,'text',{x:cx,y:H-(nar?18:8),'text-anchor':'middle','text-decoration':off?'line-through':'none',style:nar?'font-size:11.5px':''},nar?P[0]:dt);if(nar)el(s,'text',{x:cx,y:H-4,'text-anchor':'middle',style:'font-size:11.5px'},P[1]);
+  var h=el(s,'rect',{x:l+w*i,y:0,width:w,height:H,fill:'transparent',tabindex:0,role:'button','aria-pressed':!!off,'aria-label':(off?'Include ':'Leave out ')+dt,'class':'hit'});
+  bind(h,'<b>'+dt+'</b><br>'+G.map(function(g){return g[1]+' '+pc(d[g[0]][i])}).join('<br>'));
+  function tog(){if(!off&&keep.length<=3)return;out[i]=!off;tip.style.opacity=0;draw3();s.querySelectorAll('[role=button]')[i].focus({preventScroll:true});tip.style.opacity=0}
+  h.addEventListener('click',tog);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}})});
+ $('cap3').textContent=(model==='gpt'?'Eight agents per group on each date.':'Only the dates after Claude Opus 5.5 was released. Eight agents per group on each date.')+(n>keep.length?' Left out: '+d.dates.filter(function(_,i){return out[i]}).join(', ')+'. Click again to put it back.':'')}
+document.querySelectorAll('#f3 [data-m]').forEach(function(b){b.addEventListener('click',function(){model=b.dataset.m;out={};document.querySelectorAll('#f3 [data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw3()})});
+draw3();var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw3()}});
+/* 4: earnings */
+(function(){var nar=innerWidth<700,s=$('c4'),x=function(v){return nar?(v-.36)*790:150+(v-.37)*1010},Q=['Q2 2026','Q3 2026','Both quarters'],st=nar?124:98,o=nar?44:26,B=o+2*st+66;s.setAttribute('viewBox','0 0 '+(nar?460:700)+' '+(B+34));if(nar)s.classList.add('nar');
+ [.4,.5,.6,.7,.8].forEach(function(v){el(s,'line',{x1:x(v),x2:x(v),y1:6,y2:B,stroke:v===.5?'#8b939e':'#eceef1'});el(s,'text',{x:x(v),y:B+22,'text-anchor':'middle'},Math.round(v*100)+'%'+(v===.5&&!nar?' (guessing)':''))});
+ Q.forEach(function(q,i){el(s,'text',{x:0,y:nar?20+i*st:58+i*st,'class':'v',style:'font-size:'+(nar?17:15)+'px'},q);
+  G.forEach(function(g,j){var r=D.eps[g[0]][i],y=o+i*st+j*27;el(s,'line',{x1:x(r[0]-r[1]),x2:x(r[0]+r[1]),y1:y,y2:y,stroke:C[g[0]],'stroke-width':2});el(s,'circle',{cx:x(r[0]),cy:y,r:6,fill:C[g[0]],stroke:'#fff','stroke-width':2});
+   el(s,'text',{x:x(r[0]+r[1])+8,y:y+4.5,'class':'v'},(r[0]*100).toFixed(1)+'%');
+   bind(el(s,'rect',{x:nar?0:140,y:y-13,width:nar?460:560,height:26,fill:'transparent','class':'hit'}),'<b>'+(j?g[1]:'No transcripts')+'</b>, '+q+'<br>'+(r[0]*100).toFixed(1)+'% ± '+(r[1]*100).toFixed(1))})})})();
+})();
+</script>
 
 </div>
 
