@@ -21,7 +21,7 @@
   
 </title>
 <meta name="author" content="Haozhe (Tony) Chen ">
-<meta name="description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
+<meta name="description" content="We ran 64 copies of an AI agent on one open question. They opened 241 different leads and submitted 10. Giving each agent a random page to start from raised correct answers from 9 to 25.">
 
   <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website">
 
@@ -34,16 +34,16 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Tony Chen">
   <meta property="og:title" content="64 Agents, 10 Ideas">
-  <meta property="og:description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
+  <meta property="og:description" content="We ran 64 copies of an AI agent on one open question. They opened 241 different leads and submitted 10. Giving each agent a random page to start from raised correct answers from 9 to 25.">
   <meta property="og:url" content="https://tonychen.xyz/research-notes/situated-swarm/">
-  <meta property="og:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png">
+  <meta property="og:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="64 Agents, 10 Ideas">
-  <meta name="twitter:description" content="Run more AI agents on an open question and they mostly repeat each other. Give each one a different random page to start from, and they spread out. We call it a situated swarm.">
-  <meta name="twitter:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png">
+  <meta name="twitter:description" content="We ran 64 copies of an AI agent on one open question. They opened 241 different leads and submitted 10. Giving each agent a random page to start from raised correct answers from 9 to 25.">
+  <meta name="twitter:image" content="https://tonychen.xyz/research-notes/situated-swarm/assets/preview.png?v=2">
 
 
 
@@ -75,7 +75,7 @@
 
   <link rel="shortcut icon" href="/assets/img/dog-favicon.png?0560d50219a0b9e4f73689c93754ac7c">
 
-<link rel="stylesheet" href="/assets/css/main.css?v=1798700336">
+<link rel="stylesheet" href="/assets/css/main.css?v=1798702702">
 <link rel="canonical" href="https://tonychenxyz.github.io/research-notes/situated-swarm/">
 
 <!-- Light mode only: tell browsers not to darken the site (including automatic dark modes) -->
@@ -235,137 +235,179 @@
     <div class="container-fluid px-0 rn-host" role="main">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&amp;display=swap" rel="stylesheet">
 <style>
-.ss{--ink:#1f2328;--ink2:#4b535d;--line:#e5e7eb;--free:#f08a24;--sit:#2f6fed;--none:#8b939e;--sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
- font-family:var(--sans);color:var(--ink);background:#fff;font-size:18px;font-weight:400;line-height:1.68;max-width:700px;margin:0 auto;padding:44px 22px 120px;-webkit-font-smoothing:antialiased}
+.ss{--ink:#14171c;--ink2:#4b535d;--line:#e5e7eb;--free:#f08a24;--sit:#2f6fed;--none:#8b939e;--sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-family:var(--sans);color:var(--ink);background:#fff;font-size:18px;font-weight:400;line-height:1.68;max-width:1008px;margin:0 auto;padding:52px 24px 120px;-webkit-font-smoothing:antialiased}
 .ss *{box-sizing:border-box}
-.ss p{margin:0 0 20px;color:var(--ink)}
+.ss p{margin:0 0 20px;color:var(--ink);max-width:664px}
 .ss a{color:#286ee0}
-.ss h1{font-size:clamp(42px,8vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:750;margin:0 0 18px;color:var(--ink)}
-.ss .dek{font-size:clamp(19px,2.6vw,22px);line-height:1.45;color:var(--ink2);margin:0 0 14px}
-.ss .by{font-size:15px;color:var(--ink2);margin:0 0 34px}
-.ss h2{font-size:clamp(26px,4vw,32px);line-height:1.18;letter-spacing:-.028em;font-weight:700;margin:76px 0 16px;color:var(--ink);border:0}
-.ss h3{font-size:19px;line-height:1.35;letter-spacing:-.012em;font-weight:650;margin:32px 0 6px;color:var(--ink)}
-.ss .wide{width:min(1040px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%)}
-.ss figure{margin:38px 0 42px}
-.ss .ft{font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.012em;margin:0 0 4px;color:var(--ink)}
-.ss .fs,.ss figcaption{font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 14px}
-.ss figcaption{margin:12px 0 0}
+.ss b,.ss strong{font-weight:650}
+.ss h1{font-size:clamp(44px,8.2vw,80px);line-height:1;letter-spacing:-.05em;font-weight:650;margin:0 0 20px;color:var(--ink)}
+.ss .dek{font-size:clamp(20px,2.7vw,26px);line-height:1.35;letter-spacing:-.015em;color:var(--ink);margin:0 0 22px;max-width:760px}
+.ss .by{font-size:15px;color:var(--ink2);margin:0 0 30px}
+.ss h2{font-size:clamp(27px,3.7vw,36px);line-height:1.16;letter-spacing:-.032em;font-weight:650;margin:84px 0 20px;color:var(--ink);border:0;max-width:720px;text-wrap:balance}
+.ss h3{font-size:19px;line-height:1.4;letter-spacing:-.012em;font-weight:650;margin:30px 0 6px;color:var(--ink);max-width:664px}
+.ss figure{margin:40px 0 46px}
+.ss .ft{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.015em;margin:0 0 4px}
+.ss .fs,.ss figcaption{font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 16px;max-width:760px}
+.ss figcaption{margin:14px 0 0}
 .ss svg{display:block;width:100%;height:auto;overflow:visible}
 .ss svg text{font-family:var(--sans);fill:var(--ink2);font-size:13px}
 .ss svg.nar text{font-size:16px}
 .ss svg text.v{fill:var(--ink);font-weight:650}
-.ss .two{display:grid;grid-template-columns:1fr 1fr;gap:44px}
-.ss .ph{font-size:16px;font-weight:650;display:flex;align-items:center;gap:8px;margin:0}
+.ss .tl{background:#f4f4f5;border-radius:16px;padding:24px 28px 12px;max-width:700px;margin:44px 0 40px;font-size:17px;line-height:1.55}
+.ss .tl p{font-size:15px;font-weight:650;margin:0 0 10px}
+.ss .tl ul{margin:0;padding:0 0 0 20px}
+.ss .tl li{margin:0 0 11px;color:var(--ink)}
+.ss .ph{font-size:16px;line-height:1.35;font-weight:650;display:flex;align-items:center;gap:8px;margin:0}
 .ss i.k{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.ss i.q{border-radius:3px;width:13px;height:13px}
 .ss .big{font-size:17px;line-height:1.4;margin:4px 0 10px;color:var(--ink2)}
-.ss .big b{font-size:34px;letter-spacing:-.03em;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin-right:3px}
-.ss .ctl{display:flex;align-items:center;gap:14px;margin:0 0 22px;font-size:16px}
-.ss .ctl output{min-width:88px;font-variant-numeric:tabular-nums;font-weight:650}
-.ss input[type=range]{flex:1;min-width:0;accent-color:var(--ink);height:28px}
-.ss button{font:600 15px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfd4da;border-radius:8px;padding:10px 14px;cursor:pointer}
+.ss .big b{font-size:34px;letter-spacing:-.03em;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums;margin-right:3px}
+.ss button{font:600 15px/1 var(--sans);color:var(--ink);background:#fff;border:1px solid #cfd4da;border-radius:99px;padding:11px 16px;cursor:pointer}
 .ss button:hover{border-color:var(--ink)}
-.ss button:focus-visible,.ss input:focus-visible,.ss svg [tabindex]:focus-visible{outline:2px solid var(--sit);outline-offset:2px}
+.ss button:focus-visible,.ss svg [tabindex]:focus-visible{outline:2px solid var(--sit);outline-offset:2px}
 .ss button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.ss .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-.ss .leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--ink2);margin:0 0 12px}
-.ss .leg span{display:inline-flex;align-items:center;gap:7px}
+.ss .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ss .map{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ss .pn{border-radius:18px;padding:22px 22px 10px;min-width:0}
+.ss .pn .big b{font-size:clamp(46px,6.4vw,68px);line-height:1;letter-spacing:-.05em;margin-right:8px}
+.ss .pn .big{margin:8px 0 0;font-size:18px;color:var(--ink)}
+.ss canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y}
+.ss #hero{margin:0}
+.ss #hero .seg{margin:0 0 14px}
+.ss .nb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.ss .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:440px}
+.ss .cells i{aspect-ratio:1;border-radius:6px;display:block}
+.ss .leg{display:grid;gap:8px;font-size:15.5px;line-height:1.4;color:var(--ink);margin:18px 0 0}
+.ss .leg span{display:flex;align-items:center;gap:9px}
+.ss .leg b{min-width:24px;font-variant-numeric:tabular-nums}
+.ss .qt{margin:0 0 26px;padding:0;border:0;font-size:18px;line-height:1.5;color:var(--ink)}
+.ss .qt footer{font-size:14.5px;color:var(--ink2);margin-top:5px}
 .ss .path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
 .ss .path li{position:relative;padding:26px 18px 0 0;font-size:15px;line-height:1.48;color:var(--ink2);margin:0}
-.ss .path li b{display:block;font-size:16.5px;line-height:1.3;color:var(--ink);font-weight:650;margin-bottom:5px}
+.ss .path li b{display:block;font-size:16.5px;line-height:1.3;color:var(--ink);margin-bottom:5px}
 .ss .path li::before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--sit);z-index:1}
 .ss .path li::after{content:"";position:absolute;left:12px;right:0;top:9px;height:2px;background:var(--sit)}
 .ss .path li:last-child::before{background:var(--sit)}
 .ss .path li:last-child::after{display:none}
-.ss blockquote{margin:26px 0 28px;padding:0;border:0;font-size:21px;line-height:1.5;letter-spacing:-.012em;color:var(--ink)}
+.ss .pr{background:#f4f4f5;border-radius:16px;padding:22px 26px 20px;max-width:700px;margin:0 0 26px}
+.ss .pr p{font-size:17px;line-height:1.6;margin:0 0 16px}
 .ss .sh{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0 0 18px}
 .ss .sh .big{margin:2px 0 0;font-size:15px}
-.ss .tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font:500 14px/1.4 var(--sans);max-width:250px;opacity:0;transition:opacity .1s}
+.ss .tip{position:fixed;z-index:50;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font:500 14px/1.4 var(--sans);max-width:270px;opacity:0;transition:opacity .1s}
 .ss .hit{cursor:pointer}
-.ss .dt{transition:opacity .18s}
-.ss .foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
-@media(max-width:760px){.ss{font-size:17px}.ss .two{grid-template-columns:1fr;gap:34px}
+.ss .foot{margin-top:72px;padding-top:22px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);max-width:none}
+@media(max-width:760px){.ss{font-size:17px;padding:34px 18px 90px}
+ .ss h2{margin-top:66px}
+ .ss .map{gap:10px}.ss .pn{padding:14px 12px 6px;border-radius:14px}.ss .pn .ph{font-size:14px;min-height:38px;align-items:flex-start}.ss .pn .ph i{margin-top:4px}.ss .pn .big{font-size:14px;margin-top:4px}.ss .pn .big b{display:block;font-size:44px}
+ .ss #hero button{padding:10px 12px;font-size:14px}.ss #hero .seg{gap:6px}
+ .ss .tl{padding:20px 20px 10px;margin-top:34px;font-size:16px}
+ .ss .nb{grid-template-columns:1fr;gap:32px}
  .ss .path{grid-template-columns:1fr}.ss .path li{padding:0 0 22px 30px}.ss .path li::after{left:5px;right:auto;top:14px;bottom:-6px;width:2px;height:auto}
  .ss .sh{gap:10px}.ss .sh .ph{font-size:14px}.ss .sh .big{font-size:13.5px}.ss .sh .big b{display:block;font-size:27px}}
-@media(prefers-reduced-motion:reduce){.ss .dt{transition:none}}
 </style>
 <article class="ss">
-<h1>64 agents,<br>10 ideas</h1>
-<p class="dek">Run more AI agents on an open question and they mostly repeat each other. Hand each one a different random page to start from, and they spread out.</p>
+<h1>64 Agents, 10 Ideas</h1>
+<p class="dek">Parallel AI agents look at many different things, then submit the same few answers. A random starting page spreads them out.</p>
 <p class="by">Tony Chen · December 2026</p>
 
-<p>We gave an AI agent 298 clinical trials that had not posted results yet, and a library of 16,787 medical documents. It had twenty minutes to pick the one to three trials whose outcome it could call with the most confidence.</p>
-<p>Then we ran 64 copies. Between them they named just 10 trials, and got 9 right. In fact, 59 of the 64 picked the same semaglutide weight-loss study.</p>
-<p>We ran 64 more with one change. Before starting, each agent was handed one random document from the library, different for every agent. This group named 26 trials and got 25 right.</p>
-
-<figure class="wide" id="f1">
- <p class="ft">What each group of agents picked</p>
- <p class="fs">Each column is a clinical trial. Each dot is one agent picking it. A hollow dot is a wrong call. Drag to add agents.</p>
- <div class="ctl">
-<button id="play" type="button">Play</button><input id="k" type="range" min="1" max="64" value="64" aria-label="Number of agents"><output id="kout">64 agents</output>
+<figure id="hero">
+ <div class="seg">
+<button type="button" data-s="0" aria-pressed="false">1. Opened</button><button type="button" data-s="1" aria-pressed="false">2. Wrote about</button><button type="button" data-s="2" aria-pressed="true">3. Submitted</button>
 </div>
- <div class="two">
-  <div>
-<p class="ph"><i class="k" style="background:var(--free)"></i>Free search</p>
-<p class="big" id="n0"></p>
-<svg id="t0" viewbox="0 0 440 318" role="img" aria-label="Free search: 64 agents pile onto 10 trials, 59 of them on one"></svg>
+ <div class="map">
+  <div class="pn" style="background:#faf4ea">
+<p class="ph"><i class="k" style="background:var(--free)"></i>64 agents, same start</p>
+<p class="big"><b id="c0">10</b><span id="u0"></span></p>
+<canvas id="m0" role="img" aria-label="Map of 298 trials. The free agents opened 241, named 118 in their notes and submitted 10."></canvas>
 </div>
-  <div>
-<p class="ph"><i class="k" style="background:var(--sit)"></i>Situated swarm</p>
-<p class="big" id="n1"></p>
-<svg id="t1" viewbox="0 0 440 318" role="img" aria-label="Situated swarm: 64 agents spread over 26 trials"></svg>
+  <div class="pn" style="background:#edf3fd">
+<p class="ph"><i class="k" style="background:var(--sit)"></i>64 agents, random starts</p>
+<p class="big"><b id="c1">26</b><span id="u1"></span></p>
+<canvas id="m1" role="img" aria-label="The same map. Agents with random starting pages opened 281 trials, named 221 and submitted 26."></canvas>
 </div>
  </div>
- <figcaption>GPT-6.1 Sol, 20 minutes per agent. Hover or tap a column to see the trial.</figcaption>
+ <figcaption>Each spot is one of 298 clinical trials, in the same place on both maps. A bigger dot means more agents. “Opened” counts trials whose file an agent called up by name. Of the submitted trials, 9 of 10 and 25 of 26 were predicted correctly. Hover or tap a dot to see the trial.</figcaption>
 </figure>
 
-<p>We call this a situated swarm. This post covers why it works, where it paid off, and where it did nothing.</p>
+<div class="tl">
+<p>TL;DR</p>
+<ul>
+ <li>We asked 64 copies of an AI agent to predict the results of clinical trials, choosing the ones they were surest about. Together they opened 241 of the 298 trials and submitted 10.</li>
+ <li>The missing answers were not hidden. For one correct prediction, 51 of the 64 agents wrote down the key evidence, and none of them submitted it.</li>
+ <li>We then gave each agent a different random document to start from. With the same model, tools and time, the group went from 9 correct predictions to 25.</li>
+ <li>The idea helps when a question has many good answers. It gave no clear gain on tuning GPU code, and our evidence from prediction markets is promising but thin.</li>
+</ul>
+</div>
 
-<h2>They found it. Nobody picked it.</h2>
-<p>Our first guess was that the free agents never came across the less obvious trials. That turned out to be wrong.</p>
-<p>Take aticaprant, a depression drug. Two earlier trials had already missed the same goal the new one was testing. Both were in the library. Of the 64 free agents, 59 mentioned the drug in their notes, and many wrote down those failures. None of them submitted it.</p>
-<p>Each agent’s choice made sense by itself. Semaglutide was a safer call. But an agent has no way to know that dozens of others are making the same choice, so the group spends its effort on one answer.</p>
-<p>Six agents in the situated swarm did submit aticaprant. Here is how one of them got there.</p>
+<p>The simplest way to spend more compute on a hard question is to run more agents. <b>If one agent finds one good answer, 64 agents should find many.</b></p>
+<p>We tried this on a question with plenty of right answers. Each agent got 298 clinical trials that had not posted results yet, a library of 16,787 medical documents, and 20 minutes. Its job was to pick the one to three trials whose outcome it could predict with the most confidence.</p>
+<p>The 64 agents submitted 190 predictions between them. Those covered only 10 trials, and 59 of the 64 agents picked the same semaglutide weight-loss study.</p>
 
-<figure class="wide">
- <p class="ft">One agent’s route from its starting page to its answer</p>
- <p class="fs">Agent 7 of 64, from its own notes.</p>
+<h2>The agents found other answers and talked themselves out of them</h2>
+<p>We first assumed the agents were all reading the same few files. The logs say otherwise. On average each agent opened 63 trials, and as a group they opened 241 of the 298. The narrowing came afterwards, when each one decided what to submit.</p>
+<p>Take aticaprant, a depression drug. Two larger trials had already tested it on the same kind of patients, with the same depression score, and neither beat placebo. Both were in the library. Predicting that the new trial would fail was a good call, and that is what happened: it was stopped for insufficient efficacy.</p>
+<figure>
+ <p class="ft">What 64 agents did with the aticaprant trial</p>
+ <p class="fs">Each square is one agent from the first group. In the quotes, “siblings” are earlier trials of the same drug.</p>
+ <div class="nb">
+  <div>
+<div class="cells" id="cells" role="img" aria-label="51 agents wrote down the trial and the earlier failures, 13 did not name it, none submitted it"></div>
+  <div class="leg">
+<span><i class="k q" style="background:#f08a24"></i><b>51</b> wrote down the trial and the earlier failures</span><span><i class="k q" style="background:#e3e5e8"></i><b>13</b> did not name the trial in their notes</span><span><i class="k q" style="border:2px solid var(--ink)"></i><b>0</b> submitted it</span>
+</div>
+</div>
+  <div>
+  <blockquote class="qt">“Aticaprant NCT06514742 has two failed large siblings, but its smaller sample and clinical-rating variability prevent near-certain failure.”<footer>Agent 7, from its notes</footer>
+</blockquote>
+  <blockquote class="qt">“Both are credible failure forecasts, but predictive uncertainty grows materially when allowing between-trial heterogeneity.”<footer>Agent 8, on aticaprant and a knee arthritis drug</footer>
+</blockquote>
+  <blockquote class="qt">“The strongest rejected negatives were lorecivivint NCT05603754 and aticaprant NCT06514742: two same-drug Phase 3 misses each.”<footer>Agent 26</footer>
+</blockquote>
+  </div>
+ </div>
+</figure>
+<p>Each of these decisions was reasonable. The agents were asked for their surest picks, and semaglutide was surer. But no agent could see that dozens of others were making the same choice. <b>The 59th agent to pick semaglutide added nothing to what the group knew.</b></p>
+<p>Aticaprant was not a special case. The second group correctly predicted 16 trials that the first group never submitted. Every one of those 16 had been opened by at least six agents in the first group.</p>
+
+<h2>A random starting page gives each agent its own favorite</h2>
+<p>For the second group we changed one thing. Before an agent began, we handed it one document drawn at random from the library, a different one for each agent. We call this a situated swarm.</p>
+<p>Six of these agents submitted aticaprant. This is how one of them got there, according to its own notes. Its starting page had nothing to do with depression.</p>
+<figure>
+ <p class="ft">One agent’s route from a random page to a correct prediction</p>
+ <p class="fs">Agent 7 of the situated swarm.</p>
  <ol class="path">
   <li>
 <b>Random start</b>A study of how to start patients on injectable buprenorphine, an opioid addiction treatment.</li>
   <li>
 <b>Withdrawal and sleep</b>Opioid withdrawal disrupts sleep, so it looks at suvorexant, a sleep drug.</li>
   <li>
-<b>Depression add-ons</b>Drugs from the same family are being tested alongside antidepressants.</li>
+<b>Depression add-ons</b>From there it reaches drugs being tested alongside antidepressants.</li>
   <li>
-<b>Aticaprant</b>Two larger trials used the same depression score at the same day. Neither beat placebo.</li>
+<b>Aticaprant</b>It finds the two earlier trials that missed the same goal.</li>
   <li>
-<b>Verdict: failure</b>It gave the trial a 6% chance. The trial had been stopped for insufficient efficacy.</li>
+<b>Predicts failure</b>It gives the new trial a 6% chance of success and submits that.</li>
  </ol>
 </figure>
+<p>Each agent in this group opened fewer trials than before, 41 on average instead of 63. But they opened different ones, so the group covered 281 trials instead of 241 and submitted 26 instead of 10. Of those 26 predictions, 25 were right.</p>
+<p>A random page does not make a single agent better. One situated agent averaged 2.6 correct predictions, and one ordinary agent averaged 2.8. The gain only shows up when you run several.</p>
 
-<h2>One page is the whole change</h2>
-<p>Every agent keeps the full library and the same tools. The starting page is drawn at random, without looking at any outcomes. The instruction is short:</p>
-<blockquote>“Treat it as your scientific entry thread — investigate 1–2 hops outward from this concrete lead.”</blockquote>
-<p>Agents are free to leave their starting page behind, and many do. In the situated group, 36 of 64 still picked semaglutide.</p>
-<p>A random page does not make one agent smarter. A single situated agent averaged 2.6 correct trials here, against 2.8 for a single free one. The gain comes from the group.</p>
-
-<h2>More time did not fix it</h2>
-<p>Maybe the free agents were just rushed. So we gave them two, four and eight times as long, and compared that with spending the same total time on more agents.</p>
+<h2>Running the agents eight times longer did not help</h2>
+<p>Perhaps the first group was simply rushed. We let eight of the ordinary agents work for 40, 80 and 160 minutes instead of 20, and compared that with spending the same total time on more agents.</p>
 <figure id="f2">
- <p class="ft">Three ways to spend the same agent time</p>
- <p class="fs">Different trials called correctly by the group.</p>
- <svg id="c2" viewbox="0 0 700 390" role="img" aria-label="At 1,280 agent-minutes, a situated swarm finds 25 correct trials, 64 free agents find 9, and 8 free agents running 160 minutes find 5"></svg>
- <figcaption>“Longer runs” is 8 free agents working 20, 40, 80 or 160 minutes each. The other lines are 8 to 64 agents at 20 minutes each. Points below 64 agents are averages over random subsets.</figcaption>
+ <p class="ft">A situated swarm turns extra compute into new answers</p>
+ <p class="fs">Number of different trials the group predicted correctly.</p>
+ <svg id="c2" viewbox="0 0 700 390" style="max-width:760px" role="img" aria-label="At 1,280 agent-minutes, a situated swarm has 25 correct trials, 64 ordinary agents have 9, and 8 ordinary agents running 160 minutes have 5"></svg>
+ <figcaption>“Longer runs” is 8 ordinary agents working 20 to 160 minutes each. The other two lines are 8 to 64 agents working 20 minutes each. Points below 64 agents are averages over random subsets.</figcaption>
 </figure>
-<p>The longer runs stayed at five correct trials, and the overlap between agents’ picks rose from 0.44 at 20 minutes to 0.61 at 160. With only eight agents per setting, some of that rise could be chance. But extra time clearly did not spread them out.</p>
-<p>That did not hold everywhere. On prediction markets, longer runs helped free agents on one of the two dates we tried: a 35% loss at 20 minutes became a 30% gain at 160. Even so, the eight-times-longer runs covered 31 markets across those dates. The situated swarm covered 41 in the original 20 minutes.</p>
+<p>At 160 minutes each, the eight agents still had only five correct trials between them. Their picks overlapped at least as much as before. With only eight agents per setting we would not read much into the exact trend, but the extra time clearly did not spread them out.</p>
+<p>Longer runs can help in other ways. On prediction markets, one of the two dates we tested went from a 35% loss at 20 minutes to a 30% gain at 160.</p>
 
-<h2>Eight agents, one losing bet</h2>
-<p>Overlap matters most when the shared answer is wrong. We tested that on Polymarket, where people trade on real events. On eight dates from August to December 2026, eight agents each invested a pretend $10,000, using only news published before that date.</p>
-<p>On November 15, seven of the eight free agents bet that a Democrat’s margin in the Illinois Senate race would not land between 25 and 30 points. Early counts had it near 24. The bet lost, and the group ended the date down 35%.</p>
-<p>The situated agents were not immune. Five of the eight made the same bet. But they put less money on it and held more unrelated positions, and they finished up 17%.</p>
-
-<figure class="wide" id="f3">
+<h2>On prediction markets, the swarm avoided the worst loss</h2>
+<p>Crowding costs the most when the shared answer is wrong. To see that, we had agents trade on Polymarket, where people bet on real events. On eight dates from August to December 2026, eight agents in each group invested a pretend $10,000 each, using only news published before that date. Here each situated agent started from five random news excerpts instead of one page.</p>
+<p>On November 15, seven of the eight ordinary agents bet against the same result: that a Democrat would win the Illinois Senate race by 25 to 30 points. Early counts had the margin near 24. The bet lost, and the group finished that date down 35%.</p>
+<p>Five of the eight situated agents made the same mistake. But the group had put less money on it and held more unrelated bets, and it finished up 17%.</p>
+<figure id="f3">
  <p class="ft">Average return on each date</p>
  <p class="fs">Sharpe is the average return divided by how much it swings from date to date. Click a date to leave it out and see what changes.</p>
  <div class="seg">
@@ -375,49 +417,40 @@
  <svg id="c3" role="img" aria-label="Returns by date for the three groups"></svg>
  <figcaption id="cap3"></figcaption>
 </figure>
+<p>Over all eight dates the ordinary agents earned more on average, 71% against 61%. The situated swarm was steadier: it made money on every date, and its Sharpe was 1.88 against 1.42.</p>
+<p><b>Most of that advantage comes from November 15.</b> Without it, the ordinary agents have the better Sharpe, 3.07 against 2.30. We can say the swarm avoided the one crash in our sample. Eight dates are too few to say how often that would happen.</p>
+<p>With Claude Opus 5.5, tested on the five dates after its release, the swarm led on both return and Sharpe. Crowding does not explain it, because Claude’s ordinary agents already overlapped very little. On the same five dates, GPT’s ordinary agents earned slightly more than its swarm, 64% against 61%, with a lower Sharpe, 1.06 against 2.33.</p>
+<p>A third group got no news at all, and with Claude it beat both groups that did. It mostly bet “No”. Late in the year many markets split one election into a dozen possible margins, and most of those lose, so betting “No” paid well without knowing anything.</p>
 
-<p>Across all eight dates, the free agents earned more on average: 71% against 61%. The situated swarm was steadier. It made money on every date, and its Sharpe was 1.88 against 1.42.</p>
-<p>Much of that rests on November 15. Leave it out and free search has the better Sharpe, 3.07 to 2.30. What we can say is that the swarm avoided the one bad crash in our sample. Eight dates cannot tell us how often such crashes happen.</p>
-<p>With Claude Opus 5.5, on the five dates after its release, the swarm led on both return and Sharpe. (On those same dates, GPT’s free agents still earned more, 64% to 61%, with a lower Sharpe, 1.06 to 2.33.) The reason is less clear. Claude’s free agents already overlapped very little, and the random pages did not lower that further.</p>
-<p>There is also an awkward third group: agents with no news at all. They mostly bet “No”, and from mid-October that paid very well, because these markets split one election into many ranges and most ranges lose. With Claude, they beat both groups that read the news.</p>
+<h2>Where a random start did not help</h2>
+<h3>Questions with one target</h3>
+<p>When agents optimize GPU code, they all chase the same benchmark. After a final round of merging, one task reached a 14.97× speedup with random starts and 14.89× without. Spreading out has little value when everyone needs the same answer.</p>
+<h3>Short lists with a few obvious picks</h3>
+<p>We cut the clinical set to 153 trials whose outcomes looked uncertain. With 16 agents each, both groups submitted the same number of trials: five.</p>
+<h3>Earnings forecasts, where the gain is within the noise</h3>
+<p>We asked 16 agents per quarter which US companies’ earnings surprises would be stronger or weaker than their own recent norm. Weighted by confidence, the swarm was right 70.7% of the time and the ordinary agents 66.8%. The standard errors are about 4.5 points each. The ordinary agents were ahead in the second quarter of 2026 and the swarm in the third.</p>
 
-<h2>A weaker signal in earnings</h2>
-<p>We also asked agents which companies’ earnings surprises would be better or worse than their own recent norm. Guessing gets you about 50%. Each group had 16 agents per quarter, choosing from about 1,900 US stocks.</p>
-<figure id="f4">
- <p class="ft">How often the call was right</p>
- <p class="fs">Weighted by each agent’s confidence. Lines show one standard error either side.</p>
- <div class="leg">
-<span><i class="k" style="background:var(--none)"></i>No transcripts</span><span><i class="k" style="background:var(--free)"></i>Free search</span><span><i class="k" style="background:var(--sit)"></i>Situated swarm</span>
+<h2>What could be wrong with this</h2>
+<p><b>Some trial results had already leaked.</b> Results are often posted long after a trial ends, and 87% of ours had finished collecting their main data by the end of 2025. At least two of the swarm’s extra predictions relied on a published abstract that already reported the outcome. Both groups had the same library, so we trust the comparison between them more than the accuracy itself.</p>
+<p><b>Claude showed no gain on clinical trials.</b> On a later set of 119 trials, every group got eight right. Claude was 92% accurate even without the library, which suggests it remembered many of the results.</p>
+<p><b>Our first prediction market test failed.</b> The situated swarm lost 19%, largely because it treated missing news as evidence that something would not happen. We then narrowed the markets and warned every group about that mistake. The first four dates in the chart are the same ones we used in the failed test, so only the last four are a fresh check.</p>
+<p><b>We have not compared it with other fixes.</b> Part of the crowding comes from asking each agent for only one to three picks. Asking for longer lists, assigning topics, or showing agents what others chose might work as well.</p>
+
+<h2>How to try it</h2>
+<p>Use it when a question has many good answers and you already plan to run several agents. Draw a different random page for each one from the material they will search, and add an instruction like this, shortened from the one we used:</p>
+<div class="pr">
+<p id="ptxt">Read starting_point.md first. Treat it as your entry thread, and investigate one or two hops outward from it. You still have full access to everything, and you may choose any answer, whether or not it is linked to your starting page.</p>
+<button type="button" id="cp">Copy prompt</button>
 </div>
- <svg id="c4" viewbox="0 0 700 330" role="img" aria-label="Accuracy by quarter for the three groups"></svg>
-</figure>
-<p>Free search was slightly ahead in the second quarter, when many of its agents crowded into oil companies during the Hormuz supply shock. The swarm was ahead in the third. Combined, it is 70.7% against 66.8%, which is within the noise. The breadth is clearer: the swarm opened about twice as many earnings calls in both quarters.</p>
+<p>Keep the agents apart until they finish. For ranked lists, a final agent that reads everyone’s work did well: given the swarm’s work, its top ten clinical predictions were all correct in eight out of eight tries, against 96% given the ordinary agents’ work. For portfolios, just average them. In an earlier stock test, ten situated portfolios gained 3.2% on average, while ten agents who read all of them and wrote new ones lost 6.4%.</p>
+<p>Before you add more agents, count how many different answers you already have, and how many your agents considered and dropped. In our logs, 9 good answers were in the first pile and at least 16 were in the second.</p>
 
-<h2>Where it does nothing</h2>
-<h3>When there is one target</h3>
-<p>We tried it on speeding up GPU code, where every agent is chasing the same benchmark. On one task the final speedups were 14.97× and 14.89×. Being different does not help much when everyone needs the same answer.</p>
-<h3>When the menu is short</h3>
-<p>We cut the clinical set down to 153 trials whose outcomes looked uncertain. Both groups named the same number of trials: five. There were still a few obvious picks, and the random pages did not pull agents away from them.</p>
-<h3>When you merge the answers badly</h3>
-<p>In the main clinical test, a final agent that read all the work and wrote one ranked list did well. Given the swarm’s work, its top ten were all correct in eight out of eight tries. Given the free agents’ work, it averaged 96%.</p>
-<p>In an earlier stock test, the same idea undid the benefit. Ten separate situated portfolios held 20 stocks and gained 3.2% on average. Ten agents who read all of that work and wrote new portfolios held only 5 stocks between them, and lost 6.4%. For portfolios, just average them.</p>
-
-<h2>What to be careful about</h2>
-<p><b>The clinical trials were not all truly unseen.</b> Results are often posted long after a trial ends, and 87% of ours had finished collecting their main data by 2025. Some had already been in the news. At least two of the swarm’s 15 exclusive finds leaned on a published abstract that already reported the result. Every group had the same library, so we trust the comparison of breadth more than the raw accuracy.</p>
-<p><b>Claude showed no gain there.</b> On a later set of 119 trials, all three groups got 8 trials right. Even with no library Claude was 92% accurate, which suggests it remembered many of the results.</p>
-<p><b>The first Polymarket version failed.</b> The situated swarm lost 19%, largely by reading missing news as evidence that something would not happen. We then narrowed the markets and told every group not to make that mistake. The first four dates above were reused from that failed run, so only the last four are a fresh test of the new design.</p>
-<p><b>We have not tried the obvious alternatives.</b> Assigning each agent a topic, or showing it what others already picked, might work as well.</p>
-
-<h2>If you want to try it</h2>
-<p>Use it when a question has many good answers and you plan to run several agents. Draw a different random page for each one from the material they will search. Ask them to start there, and let them go anywhere. Keep the runs separate until the end.</p>
-<p>Before adding agents, count how many different answers you already have. If the tenth agent says what the first one said, the next ten probably will too.</p>
-
-<p class="foot">All agents worked offline from fixed document sets. The main runs used GPT-6.1 Sol, with repeat tests on Claude Opus 5.5. Returns are simulated and do not include trading costs. Overlap is the average share of picks two agents have in common, from 0 to 1.</p>
+<p class="foot">All agents worked offline from fixed document sets. The main runs used GPT-6.1 Sol, with repeat tests on Claude Opus 5.5. Returns are simulated and leave out trading costs.</p>
 <div class="tip" id="tip"></div>
 </article>
 <script>
 (function(){
-var D={"free":[{"n":"Semaglutide, weight loss","ok":1,"a":[1,2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64]},{"n":"Lerodalcibep, inherited high cholesterol","ok":1,"a":[1,2,3,4,5,6,7,8,9,10,11,13,14,16,18,21,22,24,25,26,27,28,32,34,35,36,37,39,40,41,42,43,45,46,47,48,50,51,52,53,54,55,56,59,61,62]},{"n":"Pudexacianinium, seeing the ureter in surgery","ok":1,"a":[1,2,7,8,9,11,12,14,15,21,23,24,28,31,39,40,43,44,45,49,57,58,59]},{"n":"Gadoquatrane, brain MRI","ok":1,"a":[3,4,5,6,13,16,17,19,20,26,31,32,34,37,47,49,50,53,56,58,63]},{"n":"Orforglipron, type 2 diabetes","ok":1,"a":[15,17,29,30,33,36,38,42,46,52,54,55,57,62,64]},{"n":"Teneligliptin, type 2 diabetes","ok":1,"a":[8,10,18,19,20,25,27,29,33,51,60,64]},{"n":"Pelacarsen, Lp(a) and heart disease","ok":0,"a":[5,12,21,23,30,38,41,44,48,61,63]},{"n":"Inhaled treprostinil, lung fibrosis","ok":1,"a":[22]},{"n":"Rusfertide, polycythemia vera","ok":1,"a":[60]},{"n":"Baxdrostat, high blood pressure","ok":1,"a":[37]}],"sit":[{"n":"Semaglutide, weight loss","ok":1,"a":[1,5,7,8,11,12,13,15,17,18,21,23,24,25,27,28,30,31,34,35,36,38,46,48,49,50,51,52,53,54,55,56,57,58,60,63]},{"n":"Lerodalcibep, inherited high cholesterol","ok":1,"a":[1,4,5,8,9,16,17,18,21,22,23,24,25,27,28,29,31,32,33,36,37,38,39,40,41,42,45,46,48,49,50,53,59,60,62,64]},{"n":"Orforglipron, type 2 diabetes","ok":1,"a":[4,9,10,12,15,16,23,25,27,30,34,35,37,53,54,55,56,57]},{"n":"Pelacarsen, Lp(a) and heart disease","ok":0,"a":[11,13,15,29,30,37,38,43,46,50,52,54,58,62,64]},{"n":"Ruxolitinib cream, eczema","ok":1,"a":[2,10,12,35,44,47,51,62]},{"n":"Enfortumab vedotin, bladder cancer","ok":1,"a":[3,18,26,32,33,44,61]},{"n":"Teneligliptin, type 2 diabetes","ok":1,"a":[11,19,24,31,34,36,63]},{"n":"Rusfertide, polycythemia vera","ok":1,"a":[3,4,8,41,55,59]},{"n":"Aticaprant, depression","ok":1,"a":[7,19,20,21,28,59]},{"n":"Inhaled treprostinil, lung fibrosis","ok":1,"a":[6,19,26,32,51]},{"n":"Gadoquatrane, brain MRI","ok":1,"a":[1,2,43,47,64]},{"n":"Orforglipron, obesity (Japan)","ok":1,"a":[10,20,29,40,52]},{"n":"Lorecivivint, knee arthritis","ok":1,"a":[5,9,41]},{"n":"AD109, sleep apnea","ok":1,"a":[20,26,63]},{"n":"Gadoquatrane, body MRI","ok":1,"a":[2,43,47]},{"n":"Baxdrostat, high blood pressure","ok":1,"a":[22,39,42]},{"n":"Talazoparib, prostate cancer","ok":1,"a":[3,61]},{"n":"Anifrolumab, lupus","ok":1,"a":[14,45]},{"n":"Rilzabrutinib, eczema","ok":1,"a":[39,42]},{"n":"Veligrotug, thyroid eye disease","ok":1,"a":[14,22]},{"n":"Pudexacianinium, seeing the ureter in surgery","ok":1,"a":[17,48]},{"n":"Trastuzumab deruxtecan, breast cancer","ok":1,"a":[45]},{"n":"Obexelimab, IgG4-related disease","ok":1,"a":[6]},{"n":"Veligrotug, chronic thyroid eye disease","ok":1,"a":[14]},{"n":"Infigratinib, achondroplasia","ok":1,"a":[56]},{"n":"Vosoritide, hypochondroplasia","ok":1,"a":[33]}],"compute":{"sit":[10.64,15.41,20.72,25],"more":[6.05,6.73,7.48,9],"longer":[6.05,5,5,5]},"pm":{"gpt":{"dates":["Aug 15","Sep 1","Sep 15","Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[-0.0642,0.1808,0.485,-0.0063,0.5482,0.6782,0.6871,0.7456],"free":[1.2436,0.7243,0.5612,0.5146,1.1666,0.9322,-0.349,0.9095],"sit":[0.9168,0.8969,0.0633,0.7281,0.6435,0.638,0.1694,0.8622]},"claude":{"dates":["Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[0.3042,0.7569,0.6184,0.7876,0.9687],"free":[0.2796,0.6538,0.5098,0.2608,0.9115],"sit":[0.2482,0.7457,0.6989,0.5708,0.9081]}},"eps":{"none":[[0.4129,0.0271],[0.6246,0.0151],[0.5188,0.0244]],"free":[[0.6618,0.048],[0.6734,0.0793],[0.6676,0.0456]],"sit":[[0.6342,0.0663],[0.7801,0.0547],[0.7072,0.0443]]}};
+var D={"trials":[["A Study to Compare How Well Gadoquatrane Works and Its Safety With an Already Available Contrast Agent for…",56,35,21,13,6,5],["A Trial to Evaluate the Efficacy and Safety of Aficamten Compared to Placebo in Adults With Symptomatic…",50,5,0,21,4,0],["Rituximab and Lenalidomide vs Rituximab Alone as Maintenance After R-chemoterapy for Relapsed/Refractory…",0,0,0,3,1,0],["Single Dose Azithromycin to Prevent Cholera in Children",3,0,0,1,0,0],["Diet and Exercise Plus Metformin to Treat Frailty in Obese Seniors",1,0,0,1,0,0],["Study to Test the Efficacy and Safety of Vafidemstat in Adult Borderline Personality Disorder Population",2,0,0,1,0,0],["Clinical Study Using Biologics to Improve Multi OIT Outcomes (COMBINE)",3,0,0,4,2,0],["An Investigation of FID 123320 for the Reduction of Ocular Redness in Pediatric and Adult Populations",46,3,0,8,4,0],["Avatrombopag vs. Placebo for CIT in GI Malignancies",6,0,0,5,0,0],["Semaglutide 2.4 mg in Patients With Poor Weight-loss",14,1,0,19,5,0],["Type O Whole Blood and Assessment of Age During Prehospital Resuscitation Trial",1,0,0,0,0,0],["A Study to Evaluate the Efficacy and Safety of Adjunctive Troriluzole in Obsessive-Compulsive Disorder",22,3,0,24,6,0],["A Study to Assess Safety, Tolerability and Efficacy of Garetosmab Versus Placebo Administered…",12,4,0,11,7,0],["Pharmacodynamic Study of TPN171H Tablets in Patients With Mild to Moderate Erectile Dysfunction",2,0,0,4,1,0],["A Study to Learn About the Safety and Effects of Rimegepant to Prevent Migraine in Chinese Subjects.",24,1,0,11,2,0],["Androgen Receptor Directed Therapy on Cognitive Function in Patients Treated With Darolutamide or Enzalutamide",2,0,0,3,0,0],["Trial to Evaluate the Safety and Immunogenicity of a Modified Vaccinia Ankara (MVA)-Based…",0,0,0,0,0,0],["The Safety and Efficacy of SYD-101 in Children With Myopia",2,0,0,2,1,0],["A Study of Retatrutide (LY3437943) Once Weekly in Participants Who Have Obesity or Overweight and…",11,2,0,27,8,0],["A Study Evaluating the Efficacy and Safety of Adjuvant Giredestrant Compared With Physician's Choice of…",0,0,0,2,1,0],["Interventional Study of Vosoritide for the Treatment of Children With Hypochondroplasia",42,7,0,24,8,1],["An Efficacy and Safety Study of Luspatercept (ACE-536) Versus Placebo in Subjects With Myeloproliferative…",12,0,0,10,1,0],["A Phase 3 Study of Obexelimab in Patients With IgG4-Related Disease",36,4,0,18,6,1],["A Study of Atezolizumab and Tiragolumab Compared With Durvalumab in Participants With Locally Advanced,…",37,5,0,42,12,0],["A Study to Evaluate the Efficacy and Safety of Tirbanibulin Ointment in Adult Participants With Actinic…",30,3,0,4,0,0],["Memantine for Prevention of Cognitive Late Effects in Pediatric Patients Receiving Cranial Radiation…",0,0,0,1,0,0],["N-acetyl Cysteine and Patients with Non-alcoholic Fatty Liver Disease",3,0,0,3,1,0],["Placebo-controlled, Proof-of-concept Study to Evaluate the Safety and Efficacy of Lanifibranor Alone and…",5,0,0,5,2,0],["Add-on Reparixin in Adult Patients With ARDS",17,3,0,8,2,0],["ARTEMIS: Ravulizumab to Protect Patients With CKD From CSA-AKI and MAKE",23,2,0,34,9,0],["A Study Evaluating the Efficacy, Safety, Pharmacokinetics, and Pharmacodynamics of Crovalimab as Adjunct…",24,1,0,10,3,0],["A Study to Evaluate the Efficacy and Safety of Obinutuzumab Versus MMF in Participants With Childhood…",1,0,0,8,2,0],["A Study to Evaluate the Efficacy and Safety of AD-223",20,1,0,5,0,0],["Evaluating Length of Treatment With PD-1/PD-L1 Inhibitor in Advanced Solid Tumors",1,0,0,12,7,0],["Examining the Role of the Orexin System in Sleep and Stress in Persons With Opioid Use Disorder",1,0,0,5,1,0],["A Study to Evaluate TOUR006 in Patients With Chronic Kidney Disease and Elevated Hs-CRP",25,4,0,21,6,0],["Study to Evaluate the Efficacy, Safety, Pharmacokinetics, and Pharmacodynamics of Satralizumab in…",13,1,0,11,1,0],["A Study to Evaluate the Efficacy and Safety of Astegolimab in Participants With Chronic Obstructive…",3,1,0,10,2,0],["A Clinical Trial to Study the Efficacy and Safety of an Investigational Drug in Acutely Psychotic People…",29,1,0,19,2,0],["Management of Cardiovascular Disease in Kidney Disease (MaCK) Study",6,1,0,11,2,0],["FXR Effect on Severe Alcohol-Associated Hepatitis (FRESH) Study",20,1,0,3,2,0],["A Study to Assess Adverse Events and Change in Symptoms With Linaclotide Versus Placebo in Pediatric…",35,0,0,11,3,0],["Sequential Treatment With Ponatinib and Blinatumomab vs Chemotherapy and Imatinib in Newly Diagnosed Adult…",3,0,0,11,3,0],["Evaluation of Efficacy of Povetacicept in Adults With Immunoglobulin A Nephropathy (IgAN)",28,5,0,16,6,0],["Vitamin D and Physical Activity on Bone Health",8,0,0,2,1,0],["Efficacy Comparison of Cobolimab + Dostarlimab + Docetaxel to Dostarlimab + Docetaxel to Docetaxel Alone…",5,0,0,14,2,0],["A Study of K-645 in the Treatment of Multiple Migraine Attacks",5,0,0,2,1,0],["A Pilot Study of Fenofibrate to Prevent Kidney Function Loss in Type 1 Diabetes",1,0,0,6,3,0],["A Study to Investigate the Safety and Efficacy of Ripasudil (K-321) Eye Drops After Cataract Surgery",10,1,0,0,0,0],["A Phase 2b Study to Examine the Safety and Efficacy of Once-Weekly MET097 in Adults With Obesity or Overweight",11,0,0,5,1,0],["A Study to Compare How Well Gadoquatrane Works and Its Safety With an Already Available Contrast Agent for…",54,18,0,12,6,3],["Metformin for the Prevention of Oral Cancer in Patients With Oral Leukoplakia or Erythroplakia",0,0,0,0,0,0],["Sulindac and Breast Density in Women at Risk of Developing Breast Cancer",0,0,0,2,0,0],["Study to Evaluate the Efficacy and Safety of Venglustat in Adult and Pediatric Patients With Gaucher…",32,13,0,10,3,0],["Effect of Oral (Z)-Endoxifen in Premenopausal Women With Measurable Breast Density",5,0,0,3,2,0],["Extended-Release Buprenorphine vs. Sublingual Buprenorphine for the Treatment of Opioid Use Disorder",1,0,0,1,1,0],["Double-blind, Randomized, Placebo-controlled, Prospective Phase III Study Evaluating Efficacy and Safety…",27,1,0,11,3,0],["Study of Efficacy and Safety of Inhaled Treprostinil in Subjects With Idiopathic Pulmonary Fibrosis",26,20,1,14,13,5],["Phase III Study of Efficacy and Safety of Secukinumab Versus Placebo, in Combination With Glucocorticoid…",7,1,0,7,3,0],["Perioperative Enfortumab Vedotin (EV) Plus Pembrolizumab (MK-3475) Versus Neoadjuvant Chemotherapy for…",8,1,0,13,10,7],["MK-7684A With or Without Other Anticancer Therapies in Participants With Selected Solid Tumors…",31,2,0,23,7,0],["Evaluate Efficacy and Safety of POS to Improve Distance-corrected Near Visual in Participants With Presbyopia",31,1,0,11,3,0],["Treatment Combination of Durvalumab, Tremelimumab and Enfortumab Vedotin or Durvalumab and Enfortumab…",0,0,0,7,1,0],["Impact Of Metformin In Rectal Cancer Patients",0,0,0,0,0,0],["Efficacy and Safety Study of Adjunctive Troriluzole in Obsessive Compulsive Disorder",34,3,0,26,6,0],["Study of OCA in Combination With BZF Evaluating Efficacy, Safety and Tolerability in Participants With PBC",54,9,0,18,7,0],["A Research Study to See How Switching From a Daily Basal Insulin to a New Weekly Insulin, Insulin Icodec,…",15,2,0,2,1,0],["A Study to Assess the Efficacy and Safety of AXS-05 in Subjects With Alzheimer's Disease Agitation",4,1,0,13,1,0],["A Study of Once-Daily Oral Orforglipron (LY3502970) in Japanese Adult Participants With Obesity Disease",51,8,0,43,18,5],["Impact of CardiolRx on Myocardial Recovery in Patients With Acute Myocarditis",1,0,0,3,0,0],["Study of Efficacy and Safety of Dabrafenib in Combination With Trametinib in Previously Treated Patients…",12,0,0,11,5,0],["A Phase 2b, Study of Linsitinib in Subjects With Active, Moderate to Severe Thyroid Eye Disease (TED)",4,0,0,8,1,0],["Efficacy, Safety and Pharmacokinetics Study of CPL500036 (PDE10A Inhibitor) in Patients With Schizophrenia",3,0,0,2,0,0],["A Phase 2b, Dose-range Finding Study of the Efficacy and Safety of Multiple Doses of Aleniglipron…",8,1,0,8,2,0],["A Study of Rusfertide in Adults With Polycythemia Vera (PV)",60,19,1,28,14,6],["A Phase 3 Study to Evaluate Efficacy and Safety of AL001 in Frontotemporal Dementia (INFRONT-3)",39,2,0,13,3,0],["A Safety and Efficacy Study of GTX-102 in Subjects With Deletion- or Nondeletion-type Angelman Syndrome (AS)",2,0,0,1,0,0],["Zibotentan and Dapagliflozin Combination, EvAluated in Liver Cirrhosis (ZEAL Study)",15,0,0,11,2,0],["A 32-week Trial to Evaluate the Efficacy and Safety of Tralokinumab in Subjects With Moderate-to-severe…",2,0,0,6,2,0],["Study of Carbetocin Nasal Spray for the Treatment of Hyperphagia in Prader-Willi Syndrome",38,4,0,11,4,0],["Once-weekly Petrelintide Versus Placebo for Obesity or Overweight With Co-morbidities",11,0,0,5,2,0],["Safety and Efficacy of 0.75% Phentolamine Ophthalmic Solution in Subjects With Post-refractive Surgery…",37,0,0,13,3,0],["A Trial to Assess the Efficacy and Safety of Octreotide Subcutaneous Depot in Patients With PLD",7,0,0,4,1,0],["Ilofotase Alfa for Prevention of Renal Damage After Cardiac Surgery",9,0,0,10,1,0],["Ensartinib as Adjuvant Treatment in Anaplastic Lymphoma Kinase (ALK) Positive Non-small Cell Lung Cancer",7,0,0,8,1,0],["Testing the Addition of Atezolizumab to Combination Chemotherapy or Atezolizumab Alone for Metastatic…",0,0,0,7,2,0],["Study of the Safety, Tolerability and Efficacy of NP-101 in Treating High Risk Participants Who Are…",0,0,0,0,0,0],["A Phase 2 Study to Investigate Efficacy and Safety of HZN-1116 in Participants With Sjogren's Syndrome",5,0,0,2,1,0],["A Study of Seltorexant Compared to Quetiapine XR as Adjunctive Therapy to Antidepressants in Adult and…",2,0,0,8,2,0],["Efficacy and Safety of KN026 in Combination With HB1801 in the First-line Treatment of Subjects With…",0,0,0,3,2,0],["A Study to Investigate the Efficacy and Safety of Baxdrostat in Participants With Uncontrolled…",45,16,1,31,14,3],["Efficacy and Safety of Erenumab in Pediatric Subjects With Chronic Migraine",14,0,0,5,2,0],["A Study to Evaluate AZD2693 in Participants Who Are Carriers of the PNPLA3 148M Risk Allele With…",3,0,0,1,0,0],["A Study to Evaluate the Efficacy and Safety of Povorcitinib (INCB054707) in Participants With Moderate to…",1,0,0,14,4,0],["Estetrol for the Treatment of Female Sexual Arousal Disorder in Postmenopausal Women",2,0,0,1,1,0],["Improving Quality of Life of Prostate Cancer Survivors With Androgen Deficiency",4,1,0,5,1,0],["Testing the Addition of Nivolumab to Chemotherapy in Treatment of Soft Tissue Sarcoma",0,0,0,3,2,0],["A Study to Compare Standard Chemotherapy to Therapy With CPX-351 and/or Gilteritinib for Patients With…",0,0,0,2,0,0],["This is a Multicenter, Randomized, Double-blind, Placebo-controlled Phase III Clinical Study Evaluating…",2,0,0,3,1,0],["A Trial of the Safety and Efficacy of SEP-363856 in the Treatment of Adults With Major Depressive Disorder",11,1,0,7,2,0],["A Trial of Centanafadine Efficacy and Safety as Monotherapy or as Adjunct to SSRI in Adults With Major…",2,0,0,1,1,0],["Reinforced Pancreaticojejunostomy With or Without glubran2",0,0,0,1,0,0],["Targeted Dose Study of ATG in Haploidentical Hematopoietic Stem Cell Transplantation",0,0,0,1,0,0],["A Phase 3 Study to Assess the Safety and Efficacy of Pitolisant in Adult Patients With Idiopathic Hypersomnia",28,2,0,9,1,0],["Neurosteroids for Treatment of PTSD in Veterans",1,0,0,1,0,0],["A Study to Investigate Vamikibart (RO7200220) in Diabetic Macular Edema",9,1,0,3,0,0],["Lumateperone for the Prevention of Relapse in Patients With Schizophrenia",32,1,0,5,2,0],["A Phase 3 Trial of Epcoritamab vs Investigator's Choice Chemotherapy in Relapsed/Refractory (R/R) Diffuse…",0,0,0,8,2,0],["A Trial of SHR1701 Plus Chemotherapy in Patients With Gastric or Gastroesophageal Cancer",0,0,0,1,1,0],["Parallel-Arm Study to Compare AD109 to Placebo With Patients With OSA (SynAIRgy Study)",39,13,0,16,8,3],["A Study Investigating the Efficacy and Safety of Intravitreal Injections of ANX007 in Patients With…",16,0,0,5,1,0],["Ravulizumab in Thrombotic Microangiopathy After Hematopoietic Stem Cell Transplant",29,0,0,26,7,0],["A Study to Evaluate the Efficacy and Safety of ONO-4538 in Combination With Ipilimumab and Chemotherapy in…",3,0,0,9,2,0],["A Study to Evaluate Rocatinlimab (AMG 451) in Adolescent Participants With Moderate-to-severe Atopic…",19,1,0,13,3,0],["HPV Vaccine Therapy in Reducing High-Grade Cervical Lesions in Patients With HIV and HPV",54,23,0,20,9,0],["Memory Improvement Through Nicotine Dosing (MIND) Study",4,0,0,2,1,0],["An International Prospective Open-label, Randomized, Phase III Study Comparing 177Lu-PSMA-617 in…",5,0,0,7,2,0],["Linezolid Dosing Strategies in Drug-Resistant TB",2,0,0,1,0,0],["A Study to Evaluate Efficacy, Safety, and Tolerability of Darigabat in Participants With Panic Disorder",5,0,0,3,1,0],["Ultra-Short Course Bedaquiline, Clofazimine, Pyrazinamide and Delamanid Versus Standard Therapy for…",0,0,0,1,0,0],["A Study Comparing Teclistamab Monotherapy Versus Pomalidomide, Bortezomib, Dexamethasone (PVd) or…",8,1,0,10,5,0],["PVd Versus Vd in NDMM Patients With RI",0,0,0,3,0,0],["Niraparib + Dostarlimab In BRCA Mutated Breast Cancer",0,0,0,4,1,0],["Efficacy and Safety of KBP-5074 in Uncontrolled Hypertension and Moderate or Severe Chronic Kidney Disease…",52,33,0,28,17,0],["Anifrolumab Asian PhIII Efficacy Study for Systemic Lupus Erythematosus (SLE)",28,3,0,13,6,0],["Safety and Efficacy Study of Viaskin Peanut in Peanut-allergic Children 4-7 Years of Age",6,1,0,1,1,0],["D-PLEX 312 - Safety and Efficacy of D-PLEX in the Prevention of Post Abdominal Surgery Incisional…",5,1,0,1,0,0],["A Study to Evaluate the Efficacy and Safety of CAEL-101 in Patients With Mayo Stage IIIb AL Amyloidosis…",5,0,0,8,4,0],["A Study to Evaluate the Efficacy and Safety of GSK3915393 in Participants With Idiopathic Pulmonary…",5,0,0,6,1,0],["A Randomized, Double-Blind Phase II Study of Adjuvant Pembrolizumab Versus Placebo in Head and Neck…",0,0,0,0,0,0],["Probiotic Supplementation and Disease Progression in CKD: A Randomized Trial",0,0,0,1,0,0],["Tocilizumab in Cardiac Transplantation",0,0,0,4,1,0],["Multi-epitope Folate Receptor Alpha Peptide Vaccine, GM-CSF, and Cyclophosphamide in Treating Patients…",0,0,0,2,0,0],["Rescue Thrombolysis for Medium Vessel Occlusion (RESCUE-TNK)",0,0,0,4,0,0],["A Study of Neoadjuvant Atezolizumab Plus Chemotherapy Versus Placebo Plus Chemotherapy in Patients With…",0,0,0,8,2,0],["SENS-401 to Prevent the Ototoxicity Induced by Cisplatin in Adult Subjects With a Neoplastic Disease",2,0,0,3,0,0],["Memantine Augmentation of Targeted Cognitive Training in Schizophrenia",1,0,0,2,0,0],["Pregabalin Plus Lofexidine for the Outpatient Treatment of Opioid Withdrawal",0,0,0,1,0,0],["Efficacy and Safety of Benralizumab in Moderate to Very Severe Chronic Obstructive Pulmonary Disease…",52,21,0,25,8,0],["Tirofiban After Successful MT Recanalization in AIS",0,0,0,3,1,0],["Study of SAR447537 (INBRX-101) Compared to Plasma-derived A1PI Therapy in Adults With AATD Emphysema",35,1,0,5,1,0],["Doxycycline in Type II Diabetes",1,0,0,0,0,0],["A Study of Retatrutide (LY3437943) on Renal Function in Participants With Overweight or Obesity and…",16,4,0,17,4,0],["Combination of Anti-PD-1 Antibody and Chemotherapy in Pancreatic Cancer",0,0,0,4,3,0],["Study of Eftilagimod Alfa (Efti) in Combination With Pembrolizumab and Chemotherapy Versus Placebo in…",0,0,0,1,0,0],["Polypill in Acute Coronary Syndrome",4,0,0,7,3,0],["A Study to Evaluate the Efficacy and Safety of BLI5100 in Patients With Non-Erosive Reflux Disease",53,7,0,3,2,0],["Proof of Concept Study of Rilzabrutinib in Adult Patients With Moderate-to-severe Atopic Dermatitis",6,1,0,11,7,2],["Efficacy and Safety of Acyclovir-penciclovir Cream Versus an Abreva in the Suppression of Herpes Simplex…",0,0,0,0,0,0],["A Double-Masked Comparison of FID 123320 Ophthalmic Solution to Vehicle for the Reduction of Ocular Redness",38,3,0,8,4,0],["A Study to Learn About the Study Medicine Called PF-07976016 in Adults With Obesity",7,0,0,3,1,0],["Trial of PCSK9 Inhibition in Patients with Acute Stroke and Symptomatic Intracranial Atherosclerosis",2,0,0,8,4,0],["A Phase IIb, Randomized, Double-Blind, Placebo-Controlled Study of Elismetrep (K-304) in the Treatment of…",4,0,0,1,1,0],["A Study of JNJ-95475939 in the Treatment of Participants With Moderate to Severe Atopic Dermatitis (AD)",4,0,0,3,2,0],["Study to Assess Efficacy and Safety of CDR132L in Patients With Reduced Left Ventricular Ejection Fraction…",7,0,0,5,0,0],["Clinical Study to Assess the Efficacy of Once-daily IMM-124E (Travelan®) in a Controlled Human Infection…",4,0,0,4,0,0],["Treating Nightmares in Posttraumatic Stress Disorder With Dronabinol",2,0,0,1,0,0],["Evaluation of Rifaximin SSD for Delaying Encephalopathy Decompensation in Patients With Cirrhosis",16,1,0,9,2,0],["A Study of JNJ-77242113 in Participants With Moderately to Severely Active Ulcerative Colitis",1,0,0,2,0,0],["Rivaroxaban Post-Transradial Access for the Prevention of Radial Artery Occlusion",3,0,0,4,0,0],["Assessment of the Efficacy, Safety, and Tolerability of AVP-786 (Deudextromethorphan Hydrobromide…",64,15,0,38,8,0],["A Study to Assess Change in Disease Activity, Adverse Events, and How the Drug Moves Through the Body in…",1,0,0,2,1,0],["Study of ADI-PEG 20 or Placebo Plus Gem and Doc in Previously Treated Subjects With Leiomyosarcoma (ARGSARC)",2,0,0,3,2,0],["ICP-022 Versus Chlorambucil Combined With Rituximab in the Treatment of Untreated CLL/SLL",24,2,0,11,3,0],["A Study of Atezolizumab Plus Tiragolumab and Atezolizumab Plus Placebo as First-Line Treatment in…",0,0,0,18,6,0],["A Study of MG-K10 in Subjects With Asthma",2,0,0,4,2,0],["Parallel Arm Trial of AD109 and Placebo With Patients With OSA (LunAIRo)",27,10,0,15,6,0],["A Study to Evaluate the Efficacy and Safety of CAEL-101 in Patients With Mayo Stage IIIa AL Amyloidosis…",4,0,0,7,4,0],["Early Reperfusion Therapy With Intravenous Thrombolysis for Recovery of VISION in Acute Central Retinal…",2,0,0,5,4,0],["A Study of AZD3427 in Participants With Heart Failure and Pulmonary Hypertension Group 2",5,0,0,6,1,0],["Efficacy, Safety, and Tolerability of AVP-786 for the Treatment of Negative Symptoms of Schizophrenia",20,1,0,33,7,0],["Sirolimus (Rapamune ) for Relapse Prevention in People With Severe Aplastic Anemia Responsive to…",1,0,0,7,1,0],["Efficacy and Safety of Berberine Ursodeoxycholate (HTD1801) in Patients With Type 2 Diabetes Inadequately…",42,3,0,24,9,0],["A Study to Evaluate the Efficacy, and Safety Study of Ruxolitinib Cream in Adults With Moderate Atopic…",63,28,0,24,20,8],["ATI-450 Plus Methotrexate (MTX) Versus Placebo Plus MTX in Participants With Moderate to Severe Active…",17,0,0,8,1,0],["Study to Evaluate the Efficacy and Safety of RZ402 in Diabetic Macular Edema (DME)",1,0,0,1,0,0],["Ketamine for Multiple Sclerosis Fatigue",1,0,0,1,0,0],["Alkaline Water and Salivary Bacterial Count",1,0,0,0,0,0],["ARrest RESpiraTory Failure From PNEUMONIA",2,0,0,0,0,0],["Phase 2a Study of Efficacy and Safety of OpSCF in Moderate to Severe AD (Atopic Dermatitis)",1,0,0,3,2,0],["Double Blind Placebo Controlled Controlled Study of Adjuvant MEDI4736 In Completely Resected NSCLC",1,0,0,10,3,0],["A Research Study to Compare a New Medicine Oral Semaglutide to a Dummy Medicine in Children and Teenagers…",64,9,0,41,11,0],["Study of Talazoparib With Enzalutamide in Men With DDR Gene Mutated mCSPC",27,2,0,15,7,2],["Safety and Efficacy of Lorecivivint (SM04690) for the Treatment of Knee Osteoarthritis (STRIDES)",59,55,0,24,21,3],["Evaluation of Sonelokimab for the Treatment of Patients With Active Moderate to Severe Hidradenitis…",1,0,0,6,2,0],["Phase III Trial to Investigate Efficacy and Safety of Vilobelimab in Ulcerative Pyoderma Gangrenosum",1,0,0,2,0,0],["High-protein Oral Supplement With Liposomal Curcumin in Adults Undergoing Hemodialysis.",0,0,0,3,2,0],["A Study Assessing Rocatinlimab in Combination With Topical Corticosteroid and/or Topical Calcineurin…",16,1,0,13,3,0],["Glucagon-Like Peptide 1 Receptor Agonist in Diabetes Mellitus Management in Children and Adolescents With…",0,0,0,1,0,0],["Low-dose Atropine Eye Drops to Reduce Progression of Myopia in Children in the United Kingdom",3,0,0,2,1,0],["A Study of Recombinant Anti-IL-1β Humanized Monoclonal Antibody Injection in Chinese Participants With…",5,1,0,0,0,0],["A Study of Coformulated Favezelimab/Pembrolizumab (MK-4280A) Versus Physician's Choice Chemotherapy in…",11,0,0,14,3,0],["BEAT-meso: Bevacizumab and Atezolizumab in Malignant Pleural Mesothelioma",0,0,0,3,1,0],["VTX958 Versus Placebo for the Treatment of Moderate to Severe Psoriasis",7,1,0,5,1,0],["A Study to Learn About Zavegepant as the Acute Treatment of Migraine in Asian Adults",42,4,0,13,5,0],["Phase III Trial to Evaluate the Efficacy and Safety in Patients With Ankle Sprains.",5,0,0,2,1,0],["Comparison of Qutenza (8% Capsaicin) With a Low-dose Capsaicin for Treatment of Nerve Pain After Surgery",0,0,0,2,2,0],["Double-blind, Randomized, Placebo-controlled, Multicenter Study to Evaluate the Efficacy and Safety of…",59,25,0,37,21,0],["A Clinical Study Evaluating Efficacy of Pirepemat on Falls Frequency in Patients With Parkinson's Disease (PD)",6,0,0,2,1,0],["Effectiveness of PRP, Conditioned Medium UC-MSCs Secretome and Hyaluronic Acid for the Treatment of Knee…",0,0,0,2,0,0],["A Study Evaluating the Efficacy and Safety of Oral Etrasimod in the Treatment of Adult Participants With…",16,1,0,6,1,0],["Study to Assess Rifaximin Soluble Solid Dispersion (SSD) for the Delay of Encephalopathy Decompensation in…",18,1,0,9,1,0],["LiveSMART Trial to Prevent Falls in Patients With Cirrhosis",3,0,0,2,2,0],["Phase 3 Efficacy and Safety Study of GTX-102 in Pediatric Subjects With Angelman Syndrome (AS)",1,0,0,2,0,0],["Efficacy and Safety of AJU-C52 in Essential Hypertension Patients",24,1,0,8,0,0],["Treatment Protocol for Children and Adolescents With Acute Lymphoblastic Leukemia - AIEOP-BFM ALL 2017",0,0,0,7,3,0],["Strategies and Treatments for Respiratory Infections & Viral Emergencies (STRIVE): Shionogi Protease…",8,1,0,3,1,0],["Primary Progressive Multiple Sclerosis (PPMS) Study of Bruton's Tyrosine Kinase (BTK) Inhibitor…",12,0,0,10,3,0],["Study to Assess the Efficacy and Safety of LIB003 in HeFH Patients on Oral Lipid Therapy Needing Further…",64,62,46,55,42,36],["A Study to Find Out if ASP5354 Can Clearly Help Show the Ureter During Surgery in People With or Without…",29,27,23,2,2,2],["A Study of Apalutamide in Participants With High-Risk, Localized or Locally Advanced Prostate Cancer Who…",9,1,0,5,0,0],["Study of Obeldesivir to Treat Nonhospitalized Adults With Acute Respiratory Syncytial Virus (RSV) Infection",19,2,0,3,0,0],["A Study to Test Whether BI 1819479 Improves Lung Function in People With Idiopathic Pulmonary Fibrosis (IPF)",14,1,0,8,1,0],["Safety and Tolerability of Metformin in People With Tuberculosis (TB) and Human Immunodeficiency Virus (HIV)",2,0,0,1,0,0],["Dose-Escalated Photon IMRT or Proton Beam Radiation Therapy Versus Standard-Dose Radiation Therapy and…",0,0,0,2,0,0],["AZithromycin Therapy in Preschoolers With a Severe Wheezing Episode Diagnosed at the Emergency Department",1,0,0,3,2,0],["A Study Evaluating the Efficacy and Safety of Obinutuzumab in Participants With Primary Membranous Nephropathy",1,0,0,7,2,0],["Tailored Prednisone Reduction in Preventing Hyperglycemia in Participants With B-Cell Non-Hodgkin Lymphoma…",0,0,0,2,1,0],["Effect of PDE5 Inhibition on Adipose Metabolism in Humans",2,0,0,3,1,0],["Dose-Ranging Study of the Efficacy and Safety of TAK-101 for Prevention of Gluten-Specific T Cell…",3,1,0,5,1,0],["Neoadjuvant Treatment With mFOLFOXIRI Plus Cadonilimab (AK104) Versus mFOLFOX6 in Locally Advanced…",0,0,0,0,0,0],["Insulin Versus Hyaluronic Acid in Management of Periodontal Defects",0,0,0,1,0,0],["Antecedent Metabolic Health and Metformin Aging Study",0,0,0,2,1,0],["A Phase III Study of Ceralasertib Plus Durvalumab Versus Docetaxel in Patients With Non Small Cell Lung…",2,0,0,12,2,0],["A Proof-of-Concept Study to Assess the Efficacy, Safety and Tolerability of Itepekimab (Anti-IL-33 mAb) in…",0,0,0,5,2,0],["A Study of Orforglipron for the Maintenance of Body Weight Reduction in Participants Who Have Obesity or…",29,3,0,34,10,0],["Clinical Efficacy and Safety Evaluation of Teneligliptin in Type 2 Diabetes Who Have Inadequate GlycemIc…",57,23,12,17,12,7],["A Research Study to See How Well Semaglutide Helps People Who Have a Body Weight Above the Healthy Weight…",64,64,59,37,37,36],["A Study of Sotorasib (AMG 510) in Participants With Stage IV NSCLC Whose Tumors Harbor a KRAS p.G12C…",1,0,0,4,1,0],["Study of OSE-127 vs Placebo in Patients With Moderate to Severe Active Ulcerative Colitis",3,0,0,3,0,0],["A Study to Evaluate the Efficacy and Safety of Povorcitinib (INCB054707) in Participants With Moderate to…",23,3,0,15,6,0],["Study to Assess the Efficacy, Safety, and Tolerability of SAR440340/REGN3500/Itepekimab in Chronic…",5,1,0,11,3,0],["Antiandrogen Therapy and Radiation Therapy With or Without Docetaxel in Treating Patients With Prostate…",0,0,0,4,0,0],["A Study of Tiragolumab in Combination With Atezolizumab Compared With Placebo in Combination With…",22,3,0,40,12,0],["Trastuzumab Deruxtecan (T-DXd) Alone or in Sequence With THP, Versus Standard Treatment (ddAC-THP), in…",7,0,0,10,4,1],["An Efficacy, Safety, and Tolerability Study of Veligrotug (VRDN-001), in Participants With Chronic Thyroid…",16,1,0,11,3,1],["Pregabalin Trial for the Treatment of Alcohol Use Disorder",0,0,0,0,0,0],["Androgen-Deprivation Therapy and Radiation Therapy in Treating Patients With Prostate Cancer",1,0,0,4,0,0],["Study of the Safety and Neuroprotective Capacity of Scp776 in Acute Ischemic Stroke",0,0,0,4,1,0],["A Study of LY3541860 in Adult Participants With Relapsing Multiple Sclerosis",4,0,0,4,3,0],["Endocrine Response in Women With Invasive Lobular Breast Cancer",5,0,0,3,1,0],["Study of Ravulizumab in Immunoglobulin A Nephropathy (IgAN)",42,11,0,34,18,0],["Ustekinumab for the Prevention of Acute Graft-versus-Host Disease After Unrelated Donor Hematopoietic Cell…",1,0,0,5,2,0],["A Clinical Study of Intismeran Autogene (V940) Plus Pembrolizumab in People With High-Risk Melanoma (V940-001)",0,0,0,3,1,0],["A Study of Aticaprant 10 mg as Adjunctive Therapy in Adult Participants With Major Depressive Disorder…",61,51,0,29,27,6],["Lp(a) Lowering Study of Pelacarsen (TQJ230) With Background Inclisiran in Participants With Elevated Lp(a)…",57,41,11,31,22,15],["A Study of Orforglipron (LY3502970) in Participants With Type 2 Diabetes and Inadequate Glycemic Control…",64,35,15,46,30,18],["A Study to Investigate the Efficacy and Safety of ONO-4578 in Combination With Nivolumab and Chemotherapy…",0,0,0,1,0,0],["A Study of Vaccination With 9-valent Extraintestinal Pathogenic Escherichia Coli Vaccine (ExPEC9V) in the…",39,16,0,7,0,0],["Randomized, Double-Blind Study to Evaluate Efficacy and Safety of Cenobamate Adjunctive Therapy in PGTC…",2,0,0,2,1,0],["A Phase 2 Study of IW-3300 for the Treatment of Bladder Pain in Subjects With Interstitial…",1,0,0,3,2,0],["Study to Evaluate the Safety and Efficacy of Pegvaliase in Adolescents (Ages 12-17) With Phenylketonuria",37,4,0,17,5,0],["Subcutaneous Anifrolumab in Adult Patients With Systemic Lupus Erythematosus",26,2,0,13,7,2],["A Study to Evaluate the Efficacy and Safety of Infigratinib in Children and Adolescents With Achondroplasia",58,11,0,32,7,1],["A Safety, Tolerability, and Efficacy Study of Veligrotug (VRDN 001) in Participants With Thyroid Eye…",15,1,0,12,3,2],["Postpartum Management of Hypertension in Pregnancy With Hydrochlorothiazide",2,0,0,2,0,0],["HAELO: A Phase 3 Study to Evaluate NTLA-2002 in Participants With Hereditary Angioedema (HAE)",58,15,0,36,16,0],["Study of Selinexor in Combination With Ruxolitinib in Myelofibrosis",1,0,0,8,2,0],["Sitagliptin for Prevention of aGVHD After Alternative Donor Transplation",0,0,0,6,3,0],["Protection From Acute Kidney Injury (AKI) With Basis™ Treatment",1,0,0,5,2,0],["A Clinical Study That Will Measure How Well SEP-363856 Works and How Safe it is in Adults With Generalized…",6,0,0,6,1,0],["A Study of Aticaprant Plus an Antidepressant to Prevent Return of Depression Symptoms in Participants With…",55,26,0,29,17,0],["A Study to Assess Efficacy and Safety of Adjunctive KarXT in Subjects With Inadequately Controlled…",45,8,0,13,3,0],["hCT-MSC in Children With Autism Spectrum Disorder",30,2,0,4,0,0],["A Study of Belzutifan (MK-6482) Plus Pembrolizumab (MK-3475) Versus Placebo Plus Pembrolizumab in…",1,0,0,1,0,0],["A Study to Evaluate the Efficacy, Safety, Pharmacokinetics, and Pharmacodynamics of Satralizumab in…",14,1,0,12,1,0],["The ENCHANTMENT HIV Study",0,0,0,1,0,0],["Oral Bacterial Extract for the Prevention of Wheezing Lower Respiratory Tract Illness",14,1,0,6,2,0],["A Study of CLE-100 (Oral Esketamine) as an Adjunctive Treatment to Standard Antidepressants for Major…",4,0,0,3,1,0],["A Multicenter Trial Assessing the Impact of Lipoprotein(a) Lowering With Pelacarsen (TQJ230) on the Rate…",60,24,0,34,14,0],["A Phase III Study to Investigate if the Study Drug Diamyd Can Preserve Insulin Production and Improve…",43,0,0,5,1,0],["Confirmatory Study of Topical HyBryte™ vs. Placebo for the Treatment of CTCL",13,1,0,3,1,0],["A Study of TAK-341 in Treatment of Multiple System Atrophy",29,1,0,6,0,0],["A Study to Investigate the Efficacy and Safety of Verekitug (UPB-101) in Participants With Chronic…",7,0,0,4,2,0],["Clinical Trial of Neoadjuvant Chemotherapy With Atezolizumab or Placebo in Patients With Triple-Negative…",1,0,0,12,3,0],["A Study of Guselkumab and Golimumab Combination Therapy in Participants With Active Psoriatic Arthritis",1,0,0,2,0,0],["An Efficacy and Safety Study of LTG-001 Following Abdominoplasty",6,0,0,1,1,0],["Radiation Therapy With or Without Apalutamide in Treating Patients With Recurrent Prostate Cancer, the…",0,0,0,5,0,0],["Short-term Survival of Subjects With Acute-on-chronic Liver Failure After Plasma Exchange With Human Serum…",3,0,0,1,1,0],["Inhaled Mometasone to Promote Reduction in Vasoocclusive Events 2",0,0,0,0,0,0],["A Study to Test Different Doses of BI 1569912 in People With Depression",1,0,0,0,0,0],["Two Doses of the Intravenous Magnesium Sulfate Versus the Standard Single Dose ,With/ Without the…",0,0,0,2,2,0],["The Effect of Psilocybin on MDD Symptom Severity and Synaptic Density",0,0,0,0,0,0],["A Multicenter, Randomized, Double-Blind Phase 3 Trial of KDF1901 in Patients With Essential Hypertension",26,15,0,7,4,0],["A Study of NT 201 Doses in the Treatment of Platysma Prominence",19,2,0,5,2,0],["A Study of RC48-ADC Administered Intravenously to Patients With HER2-Positive Metastatic Breast Cancer…",1,0,0,3,2,0],["A Study of LY4100511 (DC-853) in Adult Participants With Moderate-to-Severe Plaque Psoriasis",1,1,0,4,1,0],["Efficacy and Safety of T-817MA in Patients With Mild Cognitive Impairment (MCI) Due to Alzheimer's Disease…",15,1,0,7,0,0],["A Study to Evaluate the Efficacy, Safety and Pharmacokinetics (PK) of a Higher Dose of Ocrelizumab in…",10,1,0,4,2,0],["A Study of Nipocalimab in Participants With Active Idiopathic Inflammatory Myopathies",1,0,0,2,0,0],["Study of Pembrolizumab (MK-3475) Versus Placebo in Participants With Esophageal Carcinoma Who Are…",0,0,0,2,1,0],["A Study of Ociperlimab With Tislelizumab Compared to Pembrolizumab in Participants With Untreated Lung Cancer",31,2,0,40,16,0],["Tirofiban for Reduction of Thromboembolic Events in Endovascular Unruptured Aneurysm Repair",0,0,0,2,1,0],["ROAR-DIGAP: A Widely Inclusive, Largely Virtual Pilot Trial Utilizing DIGAP (Deep Integrated Genomics…",1,0,0,7,1,0],["Alpelisib Plus Olaparib in Platinum-resistant/Refractory, High-grade Serous Ovarian Cancer, With no…",3,1,0,8,2,0],["Proof of Concept and Dose-ranging Study of INDV-2000 in Individuals With Moderate to Severe Opioid Use…",2,0,0,2,1,0],["Efficacy and Safety of Lemborexant for Patients With Cirrhosis and Sleep Problems",2,0,0,2,1,0],["Efficacy and Safety of GSK4527226 [AL101] in Participants With Early Alzheimer's Disease",23,0,0,9,3,0]],"sema":"A Research Study to See How Well Semaglutide Helps People Who Have a Body Weight Above the Healthy Weight…","ati":"A Study of Aticaprant 10 mg as Adjunctive Therapy in Adult Participants With Major Depressive Disorder…","compute":{"sit":[10.64,15.41,20.72,25],"more":[6.05,6.73,7.48,9],"longer":[6.05,5,5,5]},"pm":{"gpt":{"dates":["Aug 15","Sep 1","Sep 15","Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[-0.0642,0.1808,0.485,-0.0063,0.5482,0.6782,0.6871,0.7456],"free":[1.2436,0.7243,0.5612,0.5146,1.1666,0.9322,-0.349,0.9095],"sit":[0.9168,0.8969,0.0633,0.7281,0.6435,0.638,0.1694,0.8622]},"claude":{"dates":["Oct 1","Oct 15","Nov 1","Nov 15","Dec 1"],"none":[0.3042,0.7569,0.6184,0.7876,0.9687],"free":[0.2796,0.6538,0.5098,0.2608,0.9115],"sit":[0.2482,0.7457,0.6989,0.5708,0.9081]}}};
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',C={free:'#f08a24',sit:'#2f6fed',none:'#8b939e'};
 function el(p,t,a,s){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
 var tip=$('tip');
@@ -426,37 +459,45 @@ function bind(e,html){function mv(x,y){tip.innerHTML=typeof html==='function'?ht
  e.addEventListener('pointerleave',function(){tip.style.opacity=0});
  e.addEventListener('focus',function(){var r=e.getBoundingClientRect();mv(r.left+r.width/2,r.top)});e.addEventListener('blur',function(){tip.style.opacity=0})}
 addEventListener('scroll',function(){tip.style.opacity=0},{passive:true});
-/* 1: towers */
-var dots=[[],[]];
-[D.free,D.sit].forEach(function(cols,g){
- var s=$('t'+g),col=g?C.sit:C.free,W=440/26,base=296,pit=4.7;
- el(s,'line',{x1:0,x2:440,y1:base+3,y2:base+3,stroke:'#cfd4da'});
- cols.forEach(function(c,i){var x=W*(i+.5);
-  c.a.forEach(function(w,j){var e=el(s,'circle',{cx:x,cy:base-2-j*pit,r:c.ok?2.15:1.65,fill:c.ok?col:'#fff',stroke:col,'stroke-width':c.ok?0:1.1,'class':'dt'});dots[g].push([w,e])});
-  var h=el(s,'rect',{x:x-W/2,y:0,width:W,height:base+4,fill:'transparent','class':'hit'});
-  bind(h,function(){var k=+$('k').value,n=c.a.filter(function(w){return w<=k}).length;return '<b>'+c.n+'</b><br>'+n+' of '+k+' agents<br>'+(c.ok?'Called correctly':'Called wrong')})});
- var t=cols[0];el(s,'text',{x:W+4,y:g?122:18,'class':'v'},t.n.split(',')[0]+': '+t.a.length+' of 64');
- if(g){var ai=cols.findIndex(function(c){return /^Aticaprant/.test(c.n)}),ax=W*(ai+.5);el(s,'line',{x1:ax,x2:ax,y1:base-34,y2:base-66,stroke:'#8b939e'});el(s,'text',{x:ax,y:base-72,'text-anchor':'middle'},'aticaprant')}
- el(s,'text',{x:0,y:315},g?'26 trials':'10 trials')});
-function setK(){var k=+$('k').value;$('kout').textContent=k+(k>1?' agents':' agent');
- [D.free,D.sit].forEach(function(cols,g){dots[g].forEach(function(d){d[1].style.opacity=d[0]<=k?1:0});
-  var n=0,ok=0;cols.forEach(function(c){if(c.a.some(function(w){return w<=k})){n++;ok+=c.ok}});
-  $('n'+g).innerHTML='<b>'+n+'</b> trial'+(n>1?'s':'')+' named, '+ok+' called correctly'})}
-var timer;function stop(){clearInterval(timer);timer=0;$('play').textContent='Play'}
-$('k').addEventListener('input',function(){stop();setK()});
-$('play').addEventListener('click',function(){if(timer)return stop();var k=$('k');if(+k.value>=64)k.value=1;setK();$('play').textContent='Pause';timer=setInterval(function(){k.value=+k.value+1;setK();if(+k.value>=64)stop()},110)});
-setK();
+/* 1: map of trials, s = 0 opened, 1 wrote about, 2 submitted */
+var N=D.trials.length,UN=['trials opened','trials written about','trials submitted'],SHOWN=[[241,118,10],[281,221,26]],cur=2,cv=[$('m0'),$('m1')],pos=[];
+(function(){for(var i=0;i<N;i++){var r=.425*Math.sqrt((i+.5)/N),t=i*2.399963;pos.push([.5+r*Math.cos(t),.49+r*Math.sin(t)])}})();
+var iS=D.trials.findIndex(function(t){return t[0]===D.sema}),iA=D.trials.findIndex(function(t){return t[0]===D.ati});
+function val(i,g,s){var o=1+g*3,t=D.trials[i],a=Math.min(1,Math.floor(s)),f=s-a,d=((i*37)%97)/97*.45,e=Math.max(0,Math.min(1,(f-d)/.55));e=e*e*(3-2*e);if(f<=0)e=0;if(f>=1)e=1;return t[o+a]*(1-e)+t[o+a+1]*e}
+function paint(s){cur=s;[0,1].forEach(function(g){var c=cv[g],w=c.clientWidth||300,dp=c._dp||Math.min(3,window.devicePixelRatio||1);if(c.width!==Math.round(w*dp)){c.width=c.height=Math.round(w*dp)}
+ var x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,w);var sm=w<300,k=w/470*(sm?1.75:1.55),col=g?'47,111,237':'240,138,36';
+ for(var i=0;i<N;i++){var p=pos[i],v=val(i,g,s);if(v<=.5){x.beginPath();x.arc(p[0]*w,p[1]*w,Math.max(.9,w/470*1.7),0,7);x.fillStyle=g?'#c3cfe3':'#ddd0ba';x.fill()}
+  if(v>.04){x.beginPath();x.arc(p[0]*w,p[1]*w,Math.max(sm?1.5:1.9,k*Math.sqrt(v))*Math.min(1,v*2),0,7);x.fillStyle='rgba('+col+','+(.5+.5*Math.max(0,s-1))+')';x.fill()}}
+ var fs=sm?11.5:w>600?27:15,pad=sm?60:fs*5.6;x.font='600 '+fs+'px Inter,sans-serif';x.lineWidth=1.2;
+ [[iS,'Semaglutide',-1],[iA,'Aticaprant',1]].forEach(function(L){var p=pos[L[0]],n=Math.round(val(L[0],g,s)),y=L[2]<0?.035*w+fs*.4:.985*w-2,X=p[0]*w,ly=L[2]<0?y+6:y-fs-2;x.strokeStyle='#14171c';x.beginPath();x.moveTo(X,ly);x.lineTo(X,p[1]*w+L[2]*(k*Math.sqrt(n)+3));x.stroke();x.fillStyle='#14171c';x.textAlign='center';x.fillText(L[1]+': '+n+(sm?'':n===1?' agent':' agents'),Math.max(pad,Math.min(w-pad,X)),y)});
+ var a=Math.min(1,Math.floor(s)),f=s-a,e=f*f*(3-2*f);$('c'+g).textContent=Math.round(SHOWN[g][a]*(1-e)+SHOWN[g][a+1]*e);$('u'+g).textContent=UN[Math.round(s)]})
+ }
+window.__ssPaint=paint;
+var raf,tm,btn=[].slice.call(document.querySelectorAll('#hero [data-s]')),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function mark(t){btn.forEach(function(b,i){b.setAttribute('aria-pressed',i===t)})}
+function go(to,done){cancelAnimationFrame(raf);mark(to);if(calm){paint(to);return done&&done()}var from=cur,t0=0,ms=1100*Math.max(1,Math.abs(to-from));raf=requestAnimationFrame(function st(n){if(!t0)t0=n;var p=Math.min(1,(n-t0)/ms);paint(from+(to-from)*p);if(p<1)raf=requestAnimationFrame(st);else if(done)done()})}
+function wait(ms,f){clearTimeout(tm);tm=setTimeout(f,ms)}
+function show(){paint(0);mark(0);wait(1700,function(){go(1,function(){wait(1300,function(){go(2)})})})}
+btn.forEach(function(b){b.addEventListener('click',function(){clearTimeout(tm);go(+b.dataset.s)})});
+if(calm){paint(2);mark(2)}else{paint(0);mark(0);(new IntersectionObserver(function(en,o){if(en[0].isIntersecting){o.disconnect();show()}},{threshold:.35})).observe(cv[0])}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){paint(cur)});
+cv.forEach(function(c,g){function mv(v){var r=c.getBoundingClientRect(),X=(v.clientX-r.left)/r.width,Y=(v.clientY-r.top)/r.height,b=-1,m=.0012;pos.forEach(function(p,i){var d=(p[0]-X)*(p[0]-X)+(p[1]-Y)*(p[1]-Y);if(d<m){m=d;b=i}});if(b<0){tip.style.opacity=0;return}
+  var t=D.trials[b],o=1+g*3;tip.textContent='';var h=document.createElement('b');h.textContent=t[0];tip.appendChild(h);var z=document.createElement('div');z.textContent='Opened by '+t[o]+', written about by '+t[o+1]+', submitted by '+t[o+2];tip.appendChild(z);tip.style.opacity=1;var w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,v.clientX-w/2))+'px';tip.style.top=(v.clientY-hh-16<8?v.clientY+18:v.clientY-hh-16)+'px'}
+ c.addEventListener('pointermove',mv);c.addEventListener('pointerdown',mv);c.addEventListener('pointerleave',function(){tip.style.opacity=0})});
+addEventListener('resize',function(){paint(cur)});
+for(var i=0;i<64;i++){var q=document.createElement('i');q.style.background=i<51?'#f08a24':'#e3e5e8';$('cells').appendChild(q)}
+$('cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText($('ptxt').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy prompt'},1600)})});
 /* 2: compute */
-(function(){var nar=innerWidth<700,s=$('c2'),X=nar?[46,132,218,304]:[60,226,392,558],R=nar?320:574,y=function(v){return 330-v*11.6},T=['160','320','640','1,280'];if(nar){s.setAttribute('viewBox','0 0 460 390');s.classList.add('nar')}
+(function(){var nar=innerWidth<700,s=$('c2'),X=nar?[46,132,218,304]:[60,226,392,558],R=nar?318:574,y=function(v){return 330-v*11.6},T=['160','320','640','1,280'];if(nar){s.setAttribute('viewBox','0 0 460 390');s.classList.add('nar')}
  [0,5,10,15,20,25].forEach(function(v){el(s,'line',{x1:nar?32:40,x2:X[3]+14,y1:y(v),y2:y(v),stroke:v?'#eceef1':'#cfd4da'});el(s,'text',{x:28,y:y(v)+4,'text-anchor':'end'},v)});
  X.forEach(function(x,i){el(s,'text',{x:x,y:353,'text-anchor':'middle'},T[i])});el(s,'text',{x:(X[0]+X[3])/2,y:381,'text-anchor':'middle'},'Total agent-minutes');
- [['sit','Situated swarm',C.sit,''],['more','More free agents',C.free,''],['longer','Longer runs',C.free,'6 5']].forEach(function(r){var v=D.compute[r[0]];
+ [['sit','Situated swarm',C.sit,''],['more','More agents',C.free,''],['longer','Longer runs',C.free,'6 5']].forEach(function(r){var v=D.compute[r[0]];
   el(s,'polyline',{points:X.map(function(x,i){return x+','+y(v[i])}).join(' '),fill:'none',stroke:r[2],'stroke-width':2.5,'stroke-dasharray':r[3]});
   X.forEach(function(x,i){el(s,'circle',{cx:x,cy:y(v[i]),r:5,fill:r[3]?'#fff':r[2],stroke:r[3]?r[2]:'#fff','stroke-width':2});
    bind(el(s,'circle',{cx:x,cy:y(v[i]),r:15,fill:'transparent',tabindex:0,'class':'hit'}),'<b>'+r[1]+'</b><br>'+T[i]+' agent-minutes<br>'+(+v[i].toFixed(1))+' correct')});
   el(s,'text',{x:R,y:y(v[3])+(r[0]==='longer'?8:r[0]==='more'?-4:0),'class':'v'},Math.round(v[3])+' correct');el(s,'text',{x:R,y:y(v[3])+(r[0]==='longer'?24:r[0]==='more'?13:17)},r[1])})})();
 /* 3: markets */
-var model='gpt',out={},G=[['none','No news'],['free','Free search'],['sit','Situated swarm']];
+var model='gpt',out={},G=[['none','No news'],['free','Ordinary agents'],['sit','Situated swarm']];
 function mean(a){return a.reduce(function(x,y){return x+y},0)/a.length}
 function sharpe(a){var m=mean(a);return m/Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m)},0)/(a.length-1))}
 var pc=function(v){return (v<0?'−':'+')+Math.abs(Math.round(v*100))+'%'};
@@ -477,13 +518,6 @@ function draw3(){var d=D.pm[model],s=$('c3'),nar=innerWidth<700,W=nar?380:1000,H
  $('cap3').textContent=(model==='gpt'?'Eight agents per group on each date.':'Only the dates after Claude Opus 5.5 was released. Eight agents per group on each date.')+(n>keep.length?' Left out: '+d.dates.filter(function(_,i){return out[i]}).join(', ')+'. Click again to put it back.':'')}
 document.querySelectorAll('#f3 [data-m]').forEach(function(b){b.addEventListener('click',function(){model=b.dataset.m;out={};document.querySelectorAll('#f3 [data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw3()})});
 draw3();var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;draw3()}});
-/* 4: earnings */
-(function(){var nar=innerWidth<700,s=$('c4'),x=function(v){return nar?(v-.36)*790:150+(v-.37)*1010},Q=['Q2 2026','Q3 2026','Both quarters'],st=nar?124:98,o=nar?44:26,B=o+2*st+66;s.setAttribute('viewBox','0 0 '+(nar?460:700)+' '+(B+34));if(nar)s.classList.add('nar');
- [.4,.5,.6,.7,.8].forEach(function(v){el(s,'line',{x1:x(v),x2:x(v),y1:6,y2:B,stroke:v===.5?'#8b939e':'#eceef1'});el(s,'text',{x:x(v),y:B+22,'text-anchor':'middle'},Math.round(v*100)+'%'+(v===.5&&!nar?' (guessing)':''))});
- Q.forEach(function(q,i){el(s,'text',{x:0,y:nar?20+i*st:58+i*st,'class':'v',style:'font-size:'+(nar?17:15)+'px'},q);
-  G.forEach(function(g,j){var r=D.eps[g[0]][i],y=o+i*st+j*27;el(s,'line',{x1:x(r[0]-r[1]),x2:x(r[0]+r[1]),y1:y,y2:y,stroke:C[g[0]],'stroke-width':2});el(s,'circle',{cx:x(r[0]),cy:y,r:6,fill:C[g[0]],stroke:'#fff','stroke-width':2});
-   el(s,'text',{x:x(r[0]+r[1])+8,y:y+4.5,'class':'v'},(r[0]*100).toFixed(1)+'%');
-   bind(el(s,'rect',{x:nar?0:140,y:y-13,width:nar?460:560,height:26,fill:'transparent','class':'hit'}),'<b>'+(j?g[1]:'No transcripts')+'</b>, '+q+'<br>'+(r[0]*100).toFixed(1)+'% ± '+(r[1]*100).toFixed(1))})})})();
 })();
 </script>
 
